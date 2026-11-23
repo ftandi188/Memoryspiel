@@ -55,7 +55,7 @@ begin
                    
     end if;                             -- speichern beendet
            
-     if read_adressS = "000000"  then
+     if read_adressS = "000000"  then -- es beginnt auf "0" danach wird lesen los solange gesetzt, bis die max. Write adresse erreicht wurde
             lesen_los<='1';
             end if;
             
@@ -77,6 +77,7 @@ begin
                 end if;  
           end if;
        end if;  
-    end if;                                
+    end if;    
+ end if;                            
   end process;
 end Behavioral;

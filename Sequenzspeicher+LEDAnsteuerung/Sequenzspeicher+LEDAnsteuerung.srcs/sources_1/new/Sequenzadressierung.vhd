@@ -52,6 +52,7 @@ if rising_edge(clk) then
 
                 -- alles zurücksetzen (bis auf writeadress) auf Startwerte am Anfang
                     if reset_cntrS='1' then
+                        writeadress <=0;  
                         counter_write<=0;
                         counter_read<=0;
                         s_speichern_bee<='0';
@@ -75,8 +76,9 @@ if rising_edge(clk) then
     
     else
     --
-        writeadress <=0;  --Adresse zurücksetzen
-        if erster_schreib='1' or inc_writeS='1' then    
+        
+        if erster_schreib='1' or inc_writeS='1' then  
+          
             if counter_write <63 then
                
                 writeadress <= counter_write;   
@@ -93,31 +95,30 @@ if rising_edge(clk) then
 
 -- einlesevorgang beginn
         if s_speichern_bee ='1' then
-           if  inc2_readS='1' or inc1_readS='1' then   
+          -- if  inc2_readS='1' or inc1_readS='1' then   
  
-                    if en_LED='1' and s_ledmatrix ='0' then -- Auslesen für LED_Matrix
+                    if inc1_readS='1' and s_ledmatrix ='0' then -- Auslesen für LED_Matrix
                         readadress <=0;
                         s_ledmatrix <='1';
                         
                     end if;
                     
-                    if en_komp='1' and s_komperator ='0' then -- Auslesen für Komperator
+                    if inc2_readS='1' and s_komperator ='0' then -- Auslesen für Komperator
                         readadress <=0;
                         s_komperator <='1';
                         counter_read <=0;
                     end if;                     
                
-                    if counter_read <63 then
+                    if inc1_readS='1' or inc2_readS='1' then
+                        if counter_read <63 then
                         readadress <= counter_read;
                         counter_read <= counter_read +1;
+                        end if;
                     end if;
-             
-            end if;
+                end if;
         end if;
- end if;
- 
--- einlesevorgang abgeschlossen
 
+-- einlesevorgang abgeschlossen
 
 end process;
     
