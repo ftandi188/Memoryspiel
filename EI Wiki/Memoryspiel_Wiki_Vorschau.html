@@ -1,0 +1,695 @@
+<!DOCTYPE html><html lang='de'><head><meta charset='utf-8'><title>Vorschau: Memory-Spiel (Entwurf)</title><style>body{font-family:sans-serif;max-width:960px;margin:20px auto;padding:0 20px;color:#202122;line-height:1.6}
+h1,h2{font-family:Georgia,serif;font-weight:normal;border-bottom:1px solid #a2a9b1}
+table{border-collapse:collapse;margin:1em 0}td,th{border:1px solid #a2a9b1;padding:4px 8px}th{background:#eaecf0}
+table:first-of-type{float:right;margin-left:1em;background:#f8f9fa;font-size:90%}
+pre{background:#f8f9fa;border:1px solid #eaecf0;padding:1em;overflow:auto}code{background:#f8f9fa;padding:1px 4px}
+.todo{display:block;background:#fff3cd;border-left:4px solid #e0a800;padding:4px 8px;margin:6px 0;font-size:90%}
+.banner{background:#fde2e1;border:1px solid #d33;padding:8px;margin-bottom:1em}</style></head><body><div class='banner'>Lokale Vorschau des Entwurfs – nicht das echte EI-Wiki. Gelbe Kästen = TODO-Kommentare (im Wiki unsichtbar).</div><h1>Memory-Spiel</h1><table>
+<thead>
+<tr class="header">
+<th><p>Fach</p></th>
+<th><p>Praktikum Programmierbare Logik</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p>StudentIn</p></td>
+<td><p>Laurenz Urban, Andreas Mandl, Florian Schröder</p></td>
+</tr>
+<tr class="even">
+<td><p>BetreuerIn</p></td>
+<td><p>Prof. Dr. Thomas Fuhrmann</p></td>
+</tr>
+<tr class="odd">
+<td><p>Sonstiges</p></td>
+<td><p>FPGA, VHDL, Nexys 4, Pmod KYPD, LED-Matrix</p></td>
+</tr>
+</tbody>
+</table>
+<p><span class='todo'> ENTWURF – noch nicht hochladen. Alle Stellen mit
+TODO vor dem Hochladen ergänzen oder prüfen. </span></p>
+<p>Bearbeiter: Laurenz Urban, Andreas Mandl, Florian Schröder</p>
+<p>Betreuer: Prof. Dr. Thomas Fuhrmann</p>
+<p>Semester: Wintersemester 2026/2027</p>
+<h2 id="projektbeschreibung">Projektbeschreibung</h2>
+<p>Im Rahmen des Praktikums Programmierbare Logik (PPL) wurde ein
+<strong>Memory-Spiel</strong> für zwei Spieler entwickelt. Das Spiel
+wurde in einer Gruppe aus drei Studierenden in VHDL beschrieben, in AMD
+Vivado 2026.1 umgesetzt und auf einem Digilent Nexys 4 FPGA-Board
+(Artix-7, XC7A100T) betrieben.</p>
+<p>Das Prinzip entspricht dem bekannten Spiel „Senso“: Auf einer
+4×4-LED-Matrix leuchtet eine zufällige Folge von LEDs nacheinander auf.
+Der Spieler muss die Folge anschließend in derselben Reihenfolge auf
+einem 4×4-Tastenfeld nachdrücken. Jede richtig eingegebene Folge zählt
+einen Punkt, und die nächste Folge wird um eine Position länger. Nach
+dem ersten Fehler ist der zweite Spieler an der Reihe. Am Ende werden
+die Ergebnisse beider Spieler auf der 7-Segment-Anzeige
+gegenübergestellt.</p>
+<h2 id="bild_des_fertigen_projekts">Bild des fertigen Projekts</h2>
+<p><span class='todo'> TODO: Foto oder GIF des Aufbaus hochladen und den
+Dateinamen ersetzen (z. B. aus dem Demo-Video). </span>
+<strong>[Bild-Platzhalter: Memoryspiel_Aufbau.jpg]</strong></p>
+<h2 id="spielablauf">Spielablauf</h2>
+<ol>
+<li>Spieler 1 startet das Spiel mit dem mittleren Taster (BTNC) des
+Nexys 4.</li>
+<li>Das FPGA erzeugt eine Zufallsfolge mit zunächst vier
+Positionen.</li>
+<li>Die Folge wird auf der LED-Matrix angezeigt; es leuchtet immer genau
+eine LED.</li>
+<li>Der Spieler gibt die Folge auf dem Tastenfeld ein. Jede Taste
+entspricht der LED an derselben Position.</li>
+<li>Nach so vielen Eingaben, wie die Folge lang ist, vergleicht das FPGA
+Folge und Eingabe.</li>
+<li>Bei richtiger Eingabe erhält der Spieler einen Punkt und die nächste
+Folge wird um eine Position länger.</li>
+<li>Beim ersten Fehler wechselt das Spiel zu Spieler 2, der wieder mit
+vier Positionen beginnt.</li>
+<li>Macht auch Spieler 2 einen Fehler, ist das Spiel beendet. Die
+7-Segment-Anzeige blinkt und zeigt beide Punktestände.</li>
+<li>Ein Druck auf BTNC setzt die Punktestände zurück; danach kann ein
+neues Spiel gestartet werden.</li>
+</ol>
+<h2 id="hardware">Hardware</h2>
+<h3 id="nexys_4">Nexys 4</h3>
+<p>Verwendet werden der 100-MHz-Systemtakt, der Taster BTNC als
+Starttaster, die 7-Segment-Anzeige sowie die Pmod-Anschlüsse JB
+(Tastenfeld) und JC (LED-Matrix).</p>
+<table>
+<thead>
+<tr class="header">
+<th><p>Signal</p></th>
+<th><p>Pin</p></th>
+<th><p>Anschluss</p></th>
+<th><p>Funktion</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p><code>clk</code></p></td>
+<td><p>E3</p></td>
+<td><p>Oszillator</p></td>
+<td><p>100-MHz-Systemtakt</p></td>
+</tr>
+<tr class="even">
+<td><p><code>sig_begin</code></p></td>
+<td><p>E16</p></td>
+<td><p>BTNC</p></td>
+<td><p>Starttaster</p></td>
+</tr>
+<tr class="odd">
+<td><p><code>spalten_out(3..0)</code></p></td>
+<td><p>G14, P15, V11, V15</p></td>
+<td><p>JB1–JB4</p></td>
+<td><p>Spalten des Tastenfelds (COL4–COL1)</p></td>
+</tr>
+<tr class="even">
+<td><p><code>zeilen_in(3..0)</code></p></td>
+<td><p>K16, R16, T9, U11</p></td>
+<td><p>JB7–JB10</p></td>
+<td><p>Zeilen des Tastenfelds (ROW4–ROW1)</p></td>
+</tr>
+<tr class="odd">
+<td><p><code>ledspalte3..0</code></p></td>
+<td><p>K2, E7, J3, J4</p></td>
+<td><p>JC1–JC4</p></td>
+<td><p>Spalten der LED-Matrix (low-aktiv)</p></td>
+</tr>
+<tr class="even">
+<td><p><code>ledzeile3..0</code></p></td>
+<td><p>K1, E6, J2, G6</p></td>
+<td><p>JC7–JC10</p></td>
+<td><p>Zeilen der LED-Matrix (high-aktiv)</p></td>
+</tr>
+</tbody>
+</table>
+<p><span class='todo'> TODO: Tabelle gegen das endgültige XDC prüfen
+(insbesondere an[7..0] und dp, falls ergänzt). </span></p>
+<h3 id="tastenfeld_digilent_pmod_kypd">Tastenfeld Digilent Pmod
+KYPD</h3>
+<p>Das Pmod KYPD (Rev. B) ist ein 4×4-Tastenfeld ohne eigene Logik. Laut
+Schaltplan liegt jede Zeile über einen 10-kΩ-Pullup an VCC, und in jeder
+Spaltenleitung sitzt ein 470-Ω-Schutzwiderstand. Zum Abfragen wird
+jeweils eine Spalte auf Low gezogen; eine gedrückte Taste in dieser
+Spalte zieht ihre Zeile ebenfalls auf Low.</p>
+<p>Wichtig für Folgegruppen:</p>
+<ul>
+<li>Die Pin-Nummerierung am Stecker ist rückwärts: Pin 1 ist COL4, Pin 4
+ist COL1, Pin 7 ist ROW4, Pin 10 ist ROW1.</li>
+<li>Die aufgedruckten Zeichen entsprechen nicht einem einfachen
+Binärcode. Im Projekt wird der Keycode als <em>Zeile·4 + Spalte</em>
+gebildet:</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th><p>COL1</p></th>
+<th><p>COL2</p></th>
+<th><p>COL3</p></th>
+<th><p>COL4</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p>ROW1</p></td>
+<td><p>„1“ → 0</p></td>
+<td><p>„2“ → 1</p></td>
+<td><p>„3“ → 2</p></td>
+<td><p>„A“ → 3</p></td>
+</tr>
+<tr class="even">
+<td><p>ROW2</p></td>
+<td><p>„4“ → 4</p></td>
+<td><p>„5“ → 5</p></td>
+<td><p>„6“ → 6</p></td>
+<td><p>„B“ → 7</p></td>
+</tr>
+<tr class="odd">
+<td><p>ROW3</p></td>
+<td><p>„7“ → 8</p></td>
+<td><p>„8“ → 9</p></td>
+<td><p>„9“ → 10</p></td>
+<td><p>„C“ → 11</p></td>
+</tr>
+<tr class="even">
+<td><p>ROW4</p></td>
+<td><p>„0“ → 12</p></td>
+<td><p>„F“ → 13</p></td>
+<td><p>„E“ → 14</p></td>
+<td><p>„D“ → 15</p></td>
+</tr>
+</tbody>
+</table>
+<p>Für das Spiel ist nur die Position wichtig, nicht die Beschriftung:
+Die LED an Zeile r, Spalte c gehört zur Taste an Zeile r, Spalte c.</p>
+<ul>
+<li>Mehrere gleichzeitig gedrückte Tasten in derselben Zeile lassen sich
+nicht unterscheiden, da das Tastenfeld keine Dioden besitzt.</li>
+<li>Das Tastenfeld prellt; die Entprellung muss im FPGA erfolgen.</li>
+</ul>
+<h3 id="led_matrix">LED-Matrix</h3>
+<p><span class='todo'> TODO: Typ der LED-Matrix, Vorwiderstände und
+Verdrahtung ergänzen (Foto oder Schaltplan). </span> Die 4×4-LED-Matrix
+wird über acht Leitungen an JC angeschlossen. Die Zeilen sind mit den
+Anoden (high-aktiv), die Spalten mit den Kathoden (low-aktiv) verbunden.
+Da immer nur eine LED leuchtet, ist kein Multiplexing nötig.</p>
+<h2 id="blockschaltbild">Blockschaltbild</h2>
+<p><span class='todo'> TODO: Blockschaltbild_V2 als Bild hochladen.
+</span> <strong>[Bild-Platzhalter:
+Memoryspiel_Blockschaltbild.png]</strong></p>
+<p>Das Gesamtprojekt besteht aus 15 Funktionsblöcken, die in drei
+Teilbereiche gegliedert sind:</p>
+<ul>
+<li><strong>Sequenzpfad:</strong> Zufallsgenerator, Sequenzspeicher,
+Sequenz-Adressierung, Ansteuerung LED-Matrix, Komparator</li>
+<li><strong>Eingabepfad:</strong> Scanning, Auswertung, Entprellung,
+Eingabespeicher, Eingabe-Adressierung</li>
+<li><strong>Steuerung und Anzeige:</strong> Zustandsautomat,
+Rundenzähler, Binär-zu-BCD, Multiplexer, 7-Segment-Decoder</li>
+</ul>
+<p>Alle Blöcke arbeiten mit dem 100-MHz-Systemtakt. Langsamere Vorgänge
+(Spaltenwechsel, Anzeigedauer der LEDs) werden über Zähler erzeugt, die
+einen Freigabeimpuls von einem Takt Länge ausgeben. Die Teilbereiche
+werden jeweils in einem eigenen Top-Level zusammengefasst und im
+Gesamt-Top-Level <code>toptop</code> verbunden.</p>
+<h2 id="zustandsautomat">Zustandsautomat</h2>
+<p><span class='todo'> TODO: Zustandsdiagramm als Bild ergänzen. </span>
+Der Zustandsautomat steuert den gesamten Spielablauf. Er gibt die
+Freigabesignale an die übrigen Blöcke und wertet die Adresszähler aus,
+um zu erkennen, wann eine Phase abgeschlossen ist.</p>
+<table>
+<thead>
+<tr class="header">
+<th><p>Zustand</p></th>
+<th><p>Aufgabe</p></th>
+<th><p>Übergang</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p><code>IDLE</code></p></td>
+<td><p>Warten auf den Starttaster, Initialisierung von Sequenzlänge (4)
+und Spielerauswahl</p></td>
+<td><p><code>sig_begin = 1</code></p></td>
+</tr>
+<tr class="even">
+<td><p><code>RESET_COUNTERS</code></p></td>
+<td><p>Adresszähler von Sequenz- und Eingabespeicher auf 0
+setzen</p></td>
+<td><p>nach zwei Takten</p></td>
+</tr>
+<tr class="odd">
+<td><p><code>GENERATE_SEQUENCE</code></p></td>
+<td><p>Zufallsgenerator freigeben, Werte mit <code>store_random</code>
+speichern</p></td>
+<td><p><code>write_addressS ≥ sequence_length</code></p></td>
+</tr>
+<tr class="even">
+<td><p><code>SHOW_SEQUENCE</code></p></td>
+<td><p>LED-Ansteuerung freigeben</p></td>
+<td><p><code>read_addressS = sequence_length</code></p></td>
+</tr>
+<tr class="odd">
+<td><p><code>WAIT_PLAYER_INPUT</code></p></td>
+<td><p>Scanning freigeben, Eingaben werden gespeichert</p></td>
+<td><p><code>write_addressE = sequence_length</code></p></td>
+</tr>
+<tr class="even">
+<td><p><code>RESET_FOR_COMPARE</code></p></td>
+<td><p>Leseadressen beider Speicher auf 0 setzen</p></td>
+<td><p>nach zwei Takten</p></td>
+</tr>
+<tr class="odd">
+<td><p><code>COMPARE</code></p></td>
+<td><p>Komparator freigeben, Ergebnis in <code>is_equal</code>
+übernehmen</p></td>
+<td><p><code>read_addressS = sequence_length</code></p></td>
+</tr>
+<tr class="even">
+<td><p><code>EVALUATE</code></p></td>
+<td><p>Punkt vergeben, Sequenz verlängern oder Spieler wechseln</p></td>
+<td><p>sofort</p></td>
+</tr>
+<tr class="odd">
+<td><p><code>GAME_OVER</code></p></td>
+<td><p>7-Segment-Anzeige im 1-s-Takt blinken lassen</p></td>
+<td><p><code>sig_begin = 1</code></p></td>
+</tr>
+</tbody>
+</table>
+<p>In <code>EVALUATE</code> wird anhand von <code>is_equal</code> und
+<code>player2_active</code> entschieden:</p>
+<table>
+<thead>
+<tr class="header">
+<th><p>is_equal</p></th>
+<th><p>player2_active</p></th>
+<th><p>Aktion</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p>1</p></td>
+<td><p>0</p></td>
+<td><p>Punkt für Spieler 1, Sequenzlänge + 1</p></td>
+</tr>
+<tr class="even">
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>Wechsel zu Spieler 2, Sequenzlänge wieder 4</p></td>
+</tr>
+<tr class="odd">
+<td><p>1</p></td>
+<td><p>1</p></td>
+<td><p>Punkt für Spieler 2, Sequenzlänge + 1</p></td>
+</tr>
+<tr class="even">
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>Spielende</p></td>
+</tr>
+</tbody>
+</table>
+<h2 id="aufbau_des_vhdl_projekts">Aufbau des VHDL-Projekts</h2>
+<h3 id="sequenzpfad">Sequenzpfad</h3>
+<h4 id="zufallsgenerator">Zufallsgenerator</h4>
+<p><span class='todo'> TODO: Beschreibung an den endgültigen Code
+anpassen (Blockschaltbild nennt ein 16-Bit-LFSR, der aktuelle Code
+arbeitet anders). </span> Ein 32-Bit-Zähler läuft ab dem Einschalten
+ständig mit einer großen Schrittweite. Solange <code>en_random</code>
+aktiv ist, werden ausgewählte Bits dieses Zählers per XOR zu einem neuen
+Bit verknüpft und in ein 8-Bit-Schieberegister geschoben. Vier Bits
+davon bilden die Zufallszahl <code>LEDout(3 downto 0)</code>. Da der
+Startzeitpunkt vom Tastendruck des Spielers abhängt, entsteht bei jedem
+Spiel eine andere Folge.</p>
+<h4 id="sequenzspeicher">Sequenzspeicher</h4>
+<p>Speicher mit 64 Plätzen zu je 4 Bit. Bei einem Impuls auf
+<code>store_random</code> wird die aktuelle Zufallszahl an
+<code>write_addressS</code> abgelegt und ein Impuls auf
+<code>inc_writeS</code> ausgegeben. Der Wert an
+<code>read_addressS</code> liegt ständig an den Ausgängen zur
+LED-Ansteuerung und zum Komparator an.</p>
+<h4 id="sequenz_adressierung">Sequenz-Adressierung</h4>
+<p>Zwei 6-Bit-Zähler für Schreib- und Leseadresse.
+<code>inc_writeS</code> erhöht die Schreibadresse,
+<code>inc1_readS</code> (LED-Ansteuerung) oder <code>inc2_readS</code>
+(Komparator) erhöhen die Leseadresse, <code>reset_cntrS</code> setzt
+beide auf 0.</p>
+<h4 id="ansteuerung_led_matrix">Ansteuerung LED-Matrix</h4>
+<p>Wandelt die 4-Bit-Zahl in die acht Matrixsignale um: Bit 3..2 wählen
+die Zeile, Bit 1..0 die Spalte. Ein Zähler erzeugt alle 0,5 s einen
+Impuls auf <code>inc1_readS</code>, damit die nächste Position angezeigt
+wird. Der Zähler läuft nur, solange <code>en_LED</code> aktiv ist.
+<span class='todo'> TODO: falls umgesetzt, Dunkelpause zwischen zwei
+LEDs beschreiben. </span></p>
+<h4 id="komparator">Komparator</h4>
+<p>Vergleicht bei aktivem <code>en_komp</code> jeweils den Wert aus
+Sequenz- und Eingabespeicher an derselben Adresse und erhöht danach
+beide Leseadressen. Das Signal <code>equal</code> ist zu Beginn 1 und
+wird bei der ersten Abweichung 0. Es werden immer alle Wertepaare
+verglichen.</p>
+<h3 id="eingabepfad">Eingabepfad</h3>
+<h4 id="scanning">Scanning</h4>
+<p>Ein 2-Bit-Zähler zieht nacheinander jede Spalte des Tastenfelds für 1
+ms auf Low; alle anderen Spalten sind High. Ein kompletter Durchlauf
+dauert 4 ms. Bei <code>en_scan = 0</code> sind alle Spalten inaktiv.</p>
+<h4 id="auswertung">Auswertung</h4>
+<p>Die Zeilensignale werden über zwei Flipflops einsynchronisiert. Bei
+jedem Spaltenwechsel wird geprüft, ob in der gerade abgefragten Spalte
+eine Zeile auf Low liegt. Nach einem vollständigen Durchlauf über alle
+vier Spalten werden <code>key_code</code> (Zeile·4 + Spalte) und
+<code>key_valid</code> aktualisiert. Bei mehreren gedrückten Tasten
+gewinnt die zuerst gefundene.</p>
+<h4 id="entprellung">Entprellung</h4>
+<p>Die Entprellung tastet <code>key_valid</code> mit 1 kHz ab. Ein
+4-Bit-Zähler zählt hoch, solange dieselbe Taste erkannt wird, und zählt
+zurück, wenn <code>key_valid</code> wegen Prellens oder Loslassens auf 0
+geht. Erreicht der Zähler die Schwelle von 5, gilt die Taste als
+gedrückt und es wird ein einzelner Impuls <code>en_store</code>
+ausgegeben. Wechselt der Keycode während des Hochzählens, beginnt der
+Zähler von vorn. Eine gehaltene Taste erzeugt nur einen Impuls.</p>
+<h4 id="eingabespeicher_und_eingabe_adressierung">Eingabespeicher und
+Eingabe-Adressierung</h4>
+<p>Aufbau analog zu Sequenzspeicher und Sequenz-Adressierung. Das
+Speichersignal kommt hier nicht vom Zustandsautomaten, sondern als
+<code>en_store</code> von der Entprellung.</p>
+<h3 id="steuerung_und_anzeige">Steuerung und Anzeige</h3>
+<h4 id="rundenzähler">Rundenzähler</h4>
+<p>Zwei 6-Bit-Zähler <code>score_player1</code> und
+<code>score_player2</code>. Ein Impuls auf <code>inc_cntr</code> erhöht
+den Zähler des Spielers, der über <code>en_player1</code> bzw.
+<code>en_player2</code> ausgewählt ist. <code>reset_cntrR</code> setzt
+beide zurück.</p>
+<h4 id="binär_zu_bcd">Binär zu BCD</h4>
+<p>Zerlegt jeden Punktestand durch Division und Modulo 10 in Zehner- und
+Einerstelle.</p>
+<h4 id="multiplexer_und_7_segment_decoder">Multiplexer und
+7-Segment-Decoder</h4>
+<p>Ein Zähler wählt jede Millisekunde die nächste von vier Stellen aus
+(Bildwiederholrate 250 Hz). Der Decoder setzt die passende Anode
+(low-aktiv) und wandelt die BCD-Ziffer in die sieben Segmentsignale um.
+Spieler 1 wird links (AN3, AN2), Spieler 2 rechts (AN1, AN0) angezeigt.
+Über <code>en_7seg</code> lässt der Zustandsautomat die Anzeige am
+Spielende blinken.</p>
+<h2 id="schnittstellen_zwischen_den_blöcken">Schnittstellen zwischen den
+Blöcken</h2>
+<table>
+<thead>
+<tr class="header">
+<th><p>Signal</p></th>
+<th><p>Breite</p></th>
+<th><p>Quelle</p></th>
+<th><p>Ziel</p></th>
+<th><p>Funktion</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p><code>en_random</code></p></td>
+<td><p>1 Bit</p></td>
+<td><p>Zustandsautomat</p></td>
+<td><p>Zufallsgenerator</p></td>
+<td><p>Freigabe Zufallszahl</p></td>
+</tr>
+<tr class="even">
+<td><p><code>store_random</code></p></td>
+<td><p>1 Bit</p></td>
+<td><p>Zustandsautomat</p></td>
+<td><p>Sequenzspeicher</p></td>
+<td><p>Zufallszahl speichern</p></td>
+</tr>
+<tr class="odd">
+<td><p><code>en_LED</code></p></td>
+<td><p>1 Bit</p></td>
+<td><p>Zustandsautomat</p></td>
+<td><p>Ansteuerung LED-Matrix</p></td>
+<td><p>Folge anzeigen</p></td>
+</tr>
+<tr class="even">
+<td><p><code>en_scan</code></p></td>
+<td><p>1 Bit</p></td>
+<td><p>Zustandsautomat</p></td>
+<td><p>Scanning</p></td>
+<td><p>Tastenfeld abfragen</p></td>
+</tr>
+<tr class="odd">
+<td><p><code>en_komp</code></p></td>
+<td><p>1 Bit</p></td>
+<td><p>Zustandsautomat</p></td>
+<td><p>Komparator</p></td>
+<td><p>Vergleich starten</p></td>
+</tr>
+<tr class="even">
+<td><p><code>reset_cntrS</code>, <code>reset_cntrE</code></p></td>
+<td><p>1 Bit</p></td>
+<td><p>Zustandsautomat</p></td>
+<td><p>Adressierungen</p></td>
+<td><p>Adressen auf 0</p></td>
+</tr>
+<tr class="odd">
+<td><p><code>read_addressS</code>, <code>write_addressS</code></p></td>
+<td><p>6 Bit</p></td>
+<td><p>Sequenz-Adressierung</p></td>
+<td><p>Sequenzspeicher, Zustandsautomat</p></td>
+<td><p>Adressen Sequenzspeicher</p></td>
+</tr>
+<tr class="even">
+<td><p><code>read_addressE</code>, <code>write_addressE</code></p></td>
+<td><p>6 Bit</p></td>
+<td><p>Eingabe-Adressierung</p></td>
+<td><p>Eingabespeicher, Zustandsautomat</p></td>
+<td><p>Adressen Eingabespeicher</p></td>
+</tr>
+<tr class="odd">
+<td><p><code>key_code</code></p></td>
+<td><p>4 Bit</p></td>
+<td><p>Auswertung</p></td>
+<td><p>Entprellung, Eingabespeicher</p></td>
+<td><p>Nummer der gedrückten Taste</p></td>
+</tr>
+<tr class="even">
+<td><p><code>key_valid</code></p></td>
+<td><p>1 Bit</p></td>
+<td><p>Auswertung</p></td>
+<td><p>Entprellung</p></td>
+<td><p>Taste erkannt</p></td>
+</tr>
+<tr class="odd">
+<td><p><code>en_store</code></p></td>
+<td><p>1 Bit</p></td>
+<td><p>Entprellung</p></td>
+<td><p>Eingabespeicher</p></td>
+<td><p>entprellter Tastendruck</p></td>
+</tr>
+<tr class="even">
+<td><p><code>sequenz_comp</code>, <code>eingabe_comp</code></p></td>
+<td><p>4 Bit</p></td>
+<td><p>Speicher</p></td>
+<td><p>Komparator</p></td>
+<td><p>zu vergleichende Werte</p></td>
+</tr>
+<tr class="odd">
+<td><p><code>equal</code></p></td>
+<td><p>1 Bit</p></td>
+<td><p>Komparator</p></td>
+<td><p>Zustandsautomat</p></td>
+<td><p>Ergebnis des Vergleichs</p></td>
+</tr>
+<tr class="even">
+<td><p><code>inc_cntr</code>, <code>en_player1</code>,
+<code>en_player2</code></p></td>
+<td><p>1 Bit</p></td>
+<td><p>Zustandsautomat</p></td>
+<td><p>Rundenzähler</p></td>
+<td><p>Punkt vergeben</p></td>
+</tr>
+<tr class="odd">
+<td><p><code>en_7seg</code></p></td>
+<td><p>1 Bit</p></td>
+<td><p>Zustandsautomat</p></td>
+<td><p>7-Segment-Decoder</p></td>
+<td><p>Anzeige ein/aus</p></td>
+</tr>
+</tbody>
+</table>
+<h2 id="projektaufteilung">Projektaufteilung</h2>
+<table>
+<thead>
+<tr class="header">
+<th><p>Person</p></th>
+<th><p>Bearbeitete Funktionsblöcke</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p>Laurenz Urban</p></td>
+<td><p>Scanning, Auswertung, Entprellung, Eingabespeicher,
+Eingabe-Adressierung</p></td>
+</tr>
+<tr class="even">
+<td><p>Andreas Mandl</p></td>
+<td><p>Zustandsautomat, Rundenzähler, Binär zu BCD, Multiplexer,
+7-Segment-Decoder</p></td>
+</tr>
+<tr class="odd">
+<td><p>Florian Schröder</p></td>
+<td><p>Zufallsgenerator, Sequenzspeicher, Sequenz-Adressierung,
+Ansteuerung LED-Matrix, Komparator</p></td>
+</tr>
+</tbody>
+</table>
+<h2 id="simulation_und_tests">Simulation und Tests</h2>
+<p>Jeder Block wurde zunächst einzeln mit einer eigenen Testbench in
+Vivado simuliert, bevor er in das Top-Level übernommen wurde. Für die
+Simulation wurden die Zeitkonstanten (z. B. 1 ms Spaltenzeit, 0,5 s
+LED-Anzeigedauer) über Generics bzw. Konstanten verkürzt, damit die
+Simulation in vertretbarer Zeit läuft.</p>
+<p>Beispiele für getestete Fälle im Eingabepfad:</p>
+<ul>
+<li>Scanning: Reihenfolge der Spalten, Abschalten bei
+<code>en_scan = 0</code></li>
+<li>Auswertung: Erkennung aller 16 Tasten, keine Taste, mehrere Tasten
+gleichzeitig</li>
+<li>Entprellung: prellender Tastendruck erzeugt genau einen Impuls,
+gehaltene Taste erzeugt keinen weiteren Impuls, schneller Wechsel
+zwischen zwei Tasten</li>
+<li>Eingabespeicher und Adressierung: Speichern an aufeinanderfolgenden
+Adressen, Reset</li>
+</ul>
+<p><span class='todo'> TODO: getestete Fälle für Sequenzpfad und
+Steuerung ergänzen (Florian, Andreas). </span></p>
+<p>Zusätzlich wurde das Gesamtprojekt mit einem Modell des Tastenfelds
+simuliert: Spieler 1 gibt zwei Folgen richtig und die dritte falsch ein,
+Spieler 2 eine richtig und die zweite falsch. Erwartet und erreicht
+wurden die Punktestände 2 und 1 sowie der Übergang in
+<code>GAME_OVER</code>. <span class='todo'> TODO: Screenshot der
+Gesamtsimulation (Waveform) einfügen. </span></p>
+<h2 id="umsetzung_auf_dem_fpga">Umsetzung auf dem FPGA</h2>
+<p>Nach erfolgreicher Simulation wurde das Projekt synthetisiert,
+implementiert und als Bitstream über den Hardware Manager von Vivado auf
+das Nexys 4 übertragen (Micro-USB an „PROG/UART“). Der Systemtakt ist im
+Constraint-File wie folgt definiert:</p>
+<pre><code>set_property PACKAGE_PIN E3 [get_ports clk]
+set_property IOSTANDARD LVCMOS33 [get_ports clk]
+create_clock -add -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports clk]</code></pre>
+<p>Vor dem Test des Gesamtprojekts wurde das Tastenfeld mit einem
+Multimeter vermessen (Zuordnung Taste ↔︎ Zeile/Spalte, ca. 470 Ω bei
+gedrückter Taste) und separat mit einem kleinen Testdesign geprüft.
+<span class='todo'> TODO: Ergebnis des Hardwaretests ergänzen, ggf.
+Oszilloskop-Messung des Tastenprellens. </span></p>
+<h2 id="aufgetretene_probleme_und_lösungen">Aufgetretene Probleme und
+Lösungen</h2>
+<h3
+id="steuersignale_als_takt_und_mehrfach_getriebene_signale">Steuersignale
+als Takt und mehrfach getriebene Signale</h3>
+<p>In einer frühen Version reagierten mehrere Blöcke
+(Sequenz-Adressierung, Sequenzspeicher, Rundenzähler, Komparator) auf
+Flanken von Steuersignalen wie <code>rising_edge(inc_writeS)</code>.
+Zudem wurden manche Signale in zwei Prozessen beschrieben, etwa der
+Reset in einem eigenen Prozess. Beides ist in Hardware nicht sinnvoll
+umsetzbar: Ein Flipflop hat genau einen Takteingang, und ein Signal darf
+nur von einem Prozess getrieben werden.</p>
+<p>Lösung: Alle Prozesse laufen mit <code>rising_edge(clk)</code>.
+Steuersignale werden als Freigabe (Enable) abgefragt, der Reset steht im
+selben Prozess und hat Vorrang:</p>
+<pre><code>process(clk)
+begin
+    if rising_edge(clk) then
+        if reset_cntrS = &#39;1&#39; then
+            writeadress &lt;= (others =&gt; &#39;0&#39;);
+            readadress  &lt;= (others =&gt; &#39;0&#39;);
+        else
+            if inc_writeS = &#39;1&#39; then
+                writeadress &lt;= writeadress + 1;
+            end if;
+            if inc1_readS = &#39;1&#39; or inc2_readS = &#39;1&#39; then
+                readadress &lt;= readadress + 1;
+            end if;
+        end if;
+    end if;
+end process;</code></pre>
+<h3 id="versetzte_leseadressen_beim_vergleich">Versetzte Leseadressen
+beim Vergleich</h3>
+<p>Solange die Sequenz-Adressierung direkt auf Flanken reagierte, die
+Eingabe-Adressierung aber erst mit dem nächsten Systemtakt, liefen die
+beiden Leseadressen um einen Takt versetzt. Der Komparator verglich
+dadurch kurzzeitig falsche Wertepaare. Mit einheitlich getakteten
+Zählern ändern sich beide Adressen im selben Takt.</p>
+<h3 id="reset_timing_im_zustandsautomaten">Reset-Timing im
+Zustandsautomaten</h3>
+<p>Nach der Umstellung auf synchrone Zähler wirkt ein Reset erst einen
+Takt später. Der Zustand <code>COMPARE</code> sah dadurch noch die alte
+Leseadresse und wurde sofort wieder verlassen, ohne zu vergleichen.
+Lösung: Die Reset-Zustände halten das Reset-Signal zwei Takte lang,
+bevor der nächste Zustand beginnt.</p>
+<h3 id="unvollständige_case_anweisung">Unvollständige
+case-Anweisung</h3>
+<p>Ein <code>case</code> über ein Signal vom Typ <code>unsigned</code>
+muss alle möglichen Werte abdecken, also auch 'U', 'X' usw. Ohne
+<code>when others</code> bricht der Simulator ab.</p>
+<h3 id="stellige_7_segment_anzeige">8-stellige 7-Segment-Anzeige</h3>
+<p>Das Nexys 4 besitzt acht Stellen. Werden nur vier Anoden angesteuert,
+sind die übrigen Pins unbeschaltet und die linken Stellen können
+unkontrolliert leuchten. Lösung: <code>an(7 downto 4)</code> und der
+Dezimalpunkt werden fest auf '1' (aus) gelegt und im Constraint-File
+zugewiesen. <span class='todo'> TODO: nur stehen lassen, wenn so
+umgesetzt. </span></p>
+<h3 id="anzeigedauer_der_ersten_led">Anzeigedauer der ersten LED</h3>
+<p>Der Zeitzähler der LED-Ansteuerung lief anfangs dauerhaft. Die erste
+LED einer Folge leuchtete dadurch unterschiedlich lange. Lösung: Der
+Zähler wird zurückgesetzt, solange <code>en_LED</code> inaktiv ist.</p>
+<h3 id="blinkende_anzeige_nach_spielende">Blinkende Anzeige nach
+Spielende</h3>
+<p>Wurde ein neues Spiel gestartet, während die Anzeige in der Aus-Phase
+des Blinkens war, blieb sie das ganze nächste Spiel dunkel. Lösung: Beim
+Verlassen von <code>GAME_OVER</code> wird die Anzeige wieder
+eingeschaltet.</p>
+<h2 id="ergebnis">Ergebnis</h2>
+<p><span class='todo'> TODO: nach dem Hardwaretest ausformulieren.
+</span> Das Memory-Spiel läuft vollständig auf dem Nexys 4. Zwei Spieler
+können nacheinander spielen, die Folge wird mit jeder richtigen Runde
+länger, und die Punktestände beider Spieler werden am Ende auf der
+7-Segment-Anzeige verglichen.</p>
+<p>Das Projekt zeigt die praktische Anwendung von:</p>
+<ul>
+<li>Zustandsautomaten zur Ablaufsteuerung,</li>
+<li>synchronem Design mit einem gemeinsamen Systemtakt und
+Freigabesignalen,</li>
+<li>Speichern und Adresszählern,</li>
+<li>Matrix-Abfrage (Scanning) und Entprellung,</li>
+<li>Multiplexing einer 7-Segment-Anzeige und</li>
+<li>hierarchischem VHDL-Design mit getrennt getesteten Blöcken.</li>
+</ul>
+<h2 id="fazit_und_mögliche_erweiterungen">Fazit und mögliche
+Erweiterungen</h2>
+<p>Die Aufteilung in klar abgegrenzte Blöcke mit eigenen Testbenches hat
+es ermöglicht, dass drei Personen parallel arbeiten konnten. Die meisten
+Fehler traten erst beim Zusammenfügen auf, vor allem durch
+unterschiedliche Taktung der Blöcke. Folgegruppen empfehlen wir, von
+Anfang an alle Prozesse mit dem Systemtakt zu betreiben und früh eine
+Gesamtsimulation aufzubauen.</p>
+<p>Mögliche Erweiterungen:</p>
+<ul>
+<li>Dunkelpause zwischen zwei LEDs, damit gleiche Positionen
+hintereinander erkennbar sind,</li>
+<li>Rückmeldung nach jeder einzelnen Eingabe statt erst am Ende der
+Folge,</li>
+<li>Zeitlimit für die Eingabe,</li>
+<li>einstellbare Geschwindigkeit bzw. Schwierigkeitsstufen,</li>
+<li>Highscore-Speicher,</li>
+<li>Anzeige des aktiven Spielers.</li>
+</ul>
+<h2 id="quellen">Quellen</h2>
+<ol>
+<li>Digilent: PmodKYPD Reference Manual, <a
+href="https://digilent.com/reference/pmod/pmodkypd/reference-manual">https://digilent.com/reference/pmod/pmodkypd/reference-manual</a></li>
+<li>Digilent: PmodKYPD Schaltplan (Rev. B)</li>
+<li>Digilent: Nexys 4 Reference Manual und Master-XDC</li>
+</ol>
+<p><span class='todo'> TODO: Zugriffsdaten ergänzen. </span></p>
+<p>Kategorie: PPL - Praktikum Programmierbare Logik<br />
+Kategorie: Prof. Dr. Thomas Fuhrmann<br />
+Kategorie: Labor Digitaltechnik und Automatisierung<br />
+</p>
+</body></html>
