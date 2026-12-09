@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="900" viewBox="0 0 1640 900" font-family="Calibri, Carlito, Arial, sans-serif">
+<defs>
+<marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#14213D"/></marker>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E63946"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2A9D8F"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E9A23B"/></marker>
+</defs>
+<rect width="1640" height="900" fill="#FFFFFF"/>
+<g transform="translate(40,0)">
+<rect x="150" y="50" width="1270" height="820" rx="14" fill="none" stroke="#8A94A6" stroke-width="2"/>
+<text x="170" y="80" font-size="18" font-weight="700" fill="#8A94A6">FPGA Artix-7 (Nexys 4) · alle Blöcke am 100-MHz-Takt clk</text>
+<rect x="180" y="110" width="180" height="80" rx="10" fill="#FDECEE" stroke="#E63946" stroke-width="2.5"/>
+<text x="270.0" y="145.725" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Zufalls-</text>
+<text x="270.0" y="167.575" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">generator</text>
+<rect x="420" y="110" width="200" height="80" rx="10" fill="#FDECEE" stroke="#E63946" stroke-width="2.5"/>
+<text x="520.0" y="134.8" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Sequenz-</text>
+<text x="520.0" y="156.65" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">speicher</text>
+<text x="520.0" y="178.5" font-size="14" fill="#4A5568" text-anchor="middle">64 × 4 Bit</text>
+<rect x="840" y="110" width="210" height="80" rx="10" fill="#FDECEE" stroke="#E63946" stroke-width="2.5"/>
+<text x="945.0" y="145.725" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Ansteuerung</text>
+<text x="945.0" y="167.575" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">LED-Matrix</text>
+<rect x="840" y="245" width="210" height="70" rx="10" fill="#FDECEE" stroke="#E63946" stroke-width="2.5"/>
+<text x="945.0" y="275.72499999999997" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Sequenz-</text>
+<text x="945.0" y="297.575" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Adressierung</text>
+<rect x="840" y="400" width="210" height="80" rx="10" fill="#FDECEE" stroke="#E63946" stroke-width="2.5"/>
+<text x="945.0" y="446.65" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Komparator</text>
+<rect x="1450" y="110" width="130" height="80" rx="8" fill="#FFFFFF" stroke="#14213D" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="1515.0" y="146.20000000000002" font-size="17" font-weight="700" fill="#14213D" text-anchor="middle">LED-</text>
+<text x="1515.0" y="167.10000000000002" font-size="17" font-weight="700" fill="#14213D" text-anchor="middle">Matrix 4×4</text>
+<path d="M360,150 L420,150" fill="none" stroke="#E63946" stroke-width="2.5" marker-end="url(#a1)"/>
+<text x="390" y="140" font-size="14" fill="#14213D" text-anchor="middle" font-family="Consolas, monospace">LEDout</text>
+<path d="M620,135 L840,135" fill="none" stroke="#E63946" stroke-width="2.5" marker-end="url(#a1)"/>
+<text x="630" y="127" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">matrix_ans</text>
+<path d="M1050,150 L1450,150" fill="none" stroke="#E63946" stroke-width="2.5" marker-end="url(#a1)"/>
+<text x="1180" y="142" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">ledzeile / ledspalte (8)</text>
+<path d="M620,172 L780,172 L780,262 L840,262" fill="none" stroke="#E63946" stroke-width="2.5" marker-end="url(#a1)"/>
+<text x="690" y="188" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">inc_writeS</text>
+<path d="M840,300 L560,300 L560,190" fill="none" stroke="#E63946" stroke-width="2.5" marker-end="url(#a1)"/>
+<text x="575" y="318" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">read/write_addressS</text>
+<path d="M945,190 L945,245" fill="none" stroke="#E63946" stroke-width="2.5" marker-end="url(#a1)"/>
+<text x="953" y="224" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">inc1_readS</text>
+<path d="M945,400 L945,315" fill="none" stroke="#E63946" stroke-width="2.5" marker-end="url(#a1)"/>
+<text x="953" y="365" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">inc2_readS</text>
+<path d="M470,190 L470,430 L840,430" fill="none" stroke="#E63946" stroke-width="2.5" marker-end="url(#a1)"/>
+<text x="480" y="422" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">sequenz_comp</text>
+<rect x="180" y="350" width="250" height="210" rx="12" fill="#FDF3E3" stroke="#E9A23B" stroke-width="3.5"/>
+<text x="305" y="390" font-size="21" font-weight="700" fill="#14213D" text-anchor="middle">Zustandsautomat</text>
+<text x="305" y="412" font-size="14" fill="#4A5568" text-anchor="middle">11 Zustände, steuert den Ablauf</text>
+<text x="196" y="438" font-size="13" font-weight="700" fill="#E9A23B">Ausgänge (orange Etiketten):</text>
+<text x="196" y="456.0" font-size="12" fill="#14213D" font-family="Consolas, monospace">en_random</text>
+<text x="196" y="469.2" font-size="12" fill="#14213D" font-family="Consolas, monospace">store_random</text>
+<text x="196" y="482.4" font-size="12" fill="#14213D" font-family="Consolas, monospace">reset_cntrS</text>
+<text x="196" y="495.6" font-size="12" fill="#14213D" font-family="Consolas, monospace">en_LED, change_pl</text>
+<text x="196" y="508.8" font-size="12" fill="#14213D" font-family="Consolas, monospace">en_komp</text>
+<text x="196" y="522.0" font-size="12" fill="#14213D" font-family="Consolas, monospace">en_scan, reset_cntrE</text>
+<text x="196" y="535.2" font-size="12" fill="#14213D" font-family="Consolas, monospace">inc_cntr, en_player1/2</text>
+<text x="196" y="548.4" font-size="12" fill="#14213D" font-family="Consolas, monospace">reset_cntrR, en_7seg</text>
+<rect x="-30" y="425" width="110" height="60" rx="8" fill="#FFFFFF" stroke="#14213D" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="25.0" y="461.65" font-size="17" font-weight="700" fill="#14213D" text-anchor="middle">BTNC</text>
+<path d="M80,455 L180,455" fill="none" stroke="#14213D" stroke-width="2.5" marker-end="url(#a0)"/>
+<text x="88" y="447" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">sig_begin</text>
+<path d="M840,465 L430,465" fill="none" stroke="#E63946" stroke-width="2.5" marker-end="url(#a1)"/>
+<text x="790" y="457" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">equal</text>
+<rect x="180" y="615" width="180" height="70" rx="10" fill="#E6F4F2" stroke="#2A9D8F" stroke-width="2.5"/>
+<text x="270.0" y="656.65" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Scanning</text>
+<rect x="180" y="750" width="180" height="70" rx="10" fill="#E6F4F2" stroke="#2A9D8F" stroke-width="2.5"/>
+<text x="270.0" y="791.65" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Auswertung</text>
+<rect x="420" y="750" width="180" height="70" rx="10" fill="#E6F4F2" stroke="#2A9D8F" stroke-width="2.5"/>
+<text x="510.0" y="791.65" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Entprellung</text>
+<rect x="660" y="750" width="190" height="70" rx="10" fill="#E6F4F2" stroke="#2A9D8F" stroke-width="2.5"/>
+<text x="755.0" y="780.725" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Eingabe-</text>
+<text x="755.0" y="802.575" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">speicher</text>
+<rect x="660" y="615" width="190" height="70" rx="10" fill="#E6F4F2" stroke="#2A9D8F" stroke-width="2.5"/>
+<text x="755.0" y="645.725" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Eingabe-</text>
+<text x="755.0" y="667.575" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Adressierung</text>
+<rect x="-30" y="630" width="110" height="175" rx="8" fill="#FFFFFF" stroke="#14213D" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="25.0" y="692.8" font-size="17" font-weight="700" fill="#14213D" text-anchor="middle">Tasten-</text>
+<text x="25.0" y="713.6999999999999" font-size="17" font-weight="700" fill="#14213D" text-anchor="middle">feld</text>
+<text x="25.0" y="734.5999999999999" font-size="17" font-weight="700" fill="#14213D" text-anchor="middle">Pmod</text>
+<text x="25.0" y="755.5" font-size="17" font-weight="700" fill="#14213D" text-anchor="middle">KYPD</text>
+<path d="M180,650 L80,650" fill="none" stroke="#2A9D8F" stroke-width="2.5" marker-end="url(#a2)"/>
+<text x="86" y="642" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">spalten_out</text>
+<path d="M80,785 L180,785" fill="none" stroke="#2A9D8F" stroke-width="2.5" marker-end="url(#a2)"/>
+<text x="88" y="777" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">zeilen_in</text>
+<path d="M270,685 L270,750" fill="none" stroke="#2A9D8F" stroke-width="2.5" marker-end="url(#a2)"/>
+<text x="278" y="722" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">spalten</text>
+<path d="M360,785 L420,785" fill="none" stroke="#2A9D8F" stroke-width="2.5" marker-end="url(#a2)"/>
+<text x="390" y="742" font-size="14" fill="#14213D" text-anchor="middle" font-family="Consolas, monospace">key_code, key_valid</text>
+<path d="M300,820 L300,852 L755,852 L755,820" fill="none" stroke="#2A9D8F" stroke-width="2.5" marker-end="url(#a2)"/>
+<text x="310" y="868" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">key_code</text>
+<path d="M600,785 L660,785" fill="none" stroke="#2A9D8F" stroke-width="2.5" marker-end="url(#a2)"/>
+<text x="630" y="742" font-size="14" fill="#14213D" text-anchor="middle" font-family="Consolas, monospace">en_store</text>
+<path d="M700,685 L700,750" fill="none" stroke="#2A9D8F" stroke-width="2.5" marker-end="url(#a2)"/>
+<text x="708" y="722" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">addressE</text>
+<path d="M810,750 L810,685" fill="none" stroke="#2A9D8F" stroke-width="2.5" marker-end="url(#a2)"/>
+<text x="818" y="722" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">inc_writeE</text>
+<path d="M850,800 L1010,800 L1010,480" fill="none" stroke="#2A9D8F" stroke-width="2.5" marker-end="url(#a2)"/>
+<text x="1018" y="640" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">eingabe_comp</text>
+<path d="M890,480 L890,650 L850,650" fill="none" stroke="#2A9D8F" stroke-width="2.5" marker-end="url(#a2)"/>
+<text x="898" y="600" font-size="14" fill="#14213D" text-anchor="start" font-family="Consolas, monospace">inc_readE</text>
+<rect x="1210" y="370" width="190" height="70" rx="10" fill="#FDF3E3" stroke="#E9A23B" stroke-width="2.5"/>
+<text x="1305.0" y="400.72499999999997" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Runden-</text>
+<text x="1305.0" y="422.575" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">zähler</text>
+<rect x="1210" y="480" width="190" height="70" rx="10" fill="#FDF3E3" stroke="#E9A23B" stroke-width="2.5"/>
+<text x="1305.0" y="521.65" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Binär → BCD</text>
+<rect x="1210" y="590" width="190" height="70" rx="10" fill="#FDF3E3" stroke="#E9A23B" stroke-width="2.5"/>
+<text x="1305.0" y="631.65" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Multiplexer</text>
+<rect x="1210" y="700" width="190" height="70" rx="10" fill="#FDF3E3" stroke="#E9A23B" stroke-width="2.5"/>
+<text x="1305.0" y="730.725" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">7-Segment-</text>
+<text x="1305.0" y="752.575" font-size="19" font-weight="700" fill="#14213D" text-anchor="middle">Decoder</text>
+<rect x="1450" y="700" width="130" height="70" rx="8" fill="#FFFFFF" stroke="#14213D" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="1515.0" y="731.1999999999999" font-size="17" font-weight="700" fill="#14213D" text-anchor="middle">7-Segment-</text>
+<text x="1515.0" y="752.0999999999999" font-size="17" font-weight="700" fill="#14213D" text-anchor="middle">Anzeige</text>
+<path d="M1305,440 L1305,480" fill="none" stroke="#E9A23B" stroke-width="2.5" marker-end="url(#a3)"/>
+<text x="1297" y="466" font-size="14" fill="#14213D" text-anchor="end" font-family="Consolas, monospace">score_player1/2</text>
+<path d="M1305,550 L1305,590" fill="none" stroke="#E9A23B" stroke-width="2.5" marker-end="url(#a3)"/>
+<text x="1297" y="576" font-size="14" fill="#14213D" text-anchor="end" font-family="Consolas, monospace">4 BCD-Stellen</text>
+<path d="M1305,660 L1305,700" fill="none" stroke="#E9A23B" stroke-width="2.5" marker-end="url(#a3)"/>
+<text x="1297" y="678" font-size="14" fill="#14213D" text-anchor="end" font-family="Consolas, monospace">selected_stelle,</text>
+<text x="1297" y="694" font-size="14" fill="#14213D" text-anchor="end" font-family="Consolas, monospace">cntr_select</text>
+<path d="M1400,735 L1450,735" fill="none" stroke="#E9A23B" stroke-width="2.5" marker-end="url(#a3)"/>
+<text x="1515" y="792" font-size="14" fill="#14213D" text-anchor="middle" font-family="Consolas, monospace">seg(6..0), an(7..0)</text>
+<rect x="205" y="84" width="91.60000000000001" height="22" rx="11" fill="#E9A23B"/>
+<text x="250.8" y="100" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">en_random</text>
+<rect x="430" y="84" width="116.80000000000001" height="22" rx="11" fill="#E9A23B"/>
+<text x="488.4" y="100" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">store_random</text>
+<rect x="845" y="84" width="66.4" height="22" rx="11" fill="#E9A23B"/>
+<text x="878.2" y="100" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">en_LED</text>
+<rect x="925" y="84" width="91.60000000000001" height="22" rx="11" fill="#E9A23B"/>
+<text x="970.8" y="100" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">change_pl</text>
+<rect x="1060" y="255" width="108.4" height="22" rx="11" fill="#E9A23B"/>
+<text x="1114.2" y="271" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">reset_cntrS</text>
+<rect x="1060" y="284" width="133.60000000000002" height="22" rx="11" fill="#E9A23B"/>
+<text x="1126.8" y="300" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">addressS → FSM</text>
+<rect x="1060" y="418" width="74.80000000000001" height="22" rx="11" fill="#E9A23B"/>
+<text x="1097.4" y="434" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">en_komp</text>
+<rect x="195" y="588" width="74.80000000000001" height="22" rx="11" fill="#E9A23B"/>
+<text x="232.4" y="604" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">en_scan</text>
+<rect x="665" y="588" width="108.4" height="22" rx="11" fill="#E9A23B"/>
+<text x="719.2" y="604" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">reset_cntrE</text>
+<rect x="700" y="560" width="133.60000000000002" height="22" rx="11" fill="#E9A23B"/>
+<text x="766.8" y="576" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">addressE → FSM</text>
+<rect x="1210" y="335" width="200.8" height="22" rx="11" fill="#E9A23B"/>
+<text x="1310.4" y="351" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">inc_cntr, en_player1/2</text>
+<rect x="1210" y="305" width="108.4" height="22" rx="11" fill="#E9A23B"/>
+<text x="1264.2" y="321" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">reset_cntrR</text>
+<rect x="1129" y="724" width="74.80000000000001" height="22" rx="11" fill="#E9A23B"/>
+<text x="1166.4" y="740" font-size="13" fill="#FFFFFF" font-weight="700" text-anchor="middle" font-family="Consolas, monospace">en_7seg</text>
+<rect x="460" y="495" width="22" height="16" rx="3" fill="#FDECEE" stroke="#E63946" stroke-width="2.5"/>
+<text x="492" y="509" font-size="16" fill="#14213D">Sequenzpfad</text>
+<rect x="460" y="521" width="22" height="16" rx="3" fill="#E6F4F2" stroke="#2A9D8F" stroke-width="2.5"/>
+<text x="492" y="535" font-size="16" fill="#14213D">Eingabepfad</text>
+<rect x="460" y="547" width="22" height="16" rx="3" fill="#FDF3E3" stroke="#E9A23B" stroke-width="2.5"/>
+<text x="492" y="561" font-size="16" fill="#14213D">Steuerung und Anzeige</text>
+</g></svg>
