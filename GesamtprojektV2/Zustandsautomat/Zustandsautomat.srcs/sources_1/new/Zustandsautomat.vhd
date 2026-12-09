@@ -94,7 +94,12 @@ begin
             when RESET_COUNTERS =>
                 reset_cntrS <= '1';
                 reset_cntrE <= '1';
-                state <= GENERATE_SEQUENCE;
+                if toggle = '0' then
+                    toggle <= '1';
+                else
+                    toggle <= '0';
+                    state <= GENERATE_SEQUENCE;
+                end if;
             
             
             when GENERATE_SEQUENCE =>
@@ -140,7 +145,12 @@ begin
             when RESET_FOR_COMPARE =>
                 reset_cntrS <= '1';
                 reset_cntrE <= '1';
-                state <= COMPARE;
+                if toggle = '0' then
+                    toggle <= '1';
+                else
+                    toggle <= '0';
+                    state <= COMPARE;
+                end if;
                 
                 
             when COMPARE =>

@@ -26,11 +26,15 @@ Port
 end AnsteuerungLEDMatrix;
 
 architecture Behavioral of AnsteuerungLEDMatrix is
-    signal cnt : integer range 0 to 99999999 := 0;
-    signal cnt_change_pl : integer range 0 to 200000000 := 0;
-    signal aktiv : std_logic;
-    
-    signal state   : std_logic_vector(3 downto 0) := (others => '0');
+    -- Zeiten bei 100 MHz: 100_000_000 Takte = 1 s
+    constant T_DUNKEL  : integer := 30_000_000;    -- 0,3 s dunkel vor jeder LED
+    constant T_PERIODE : integer := 120_000_000;   -- 1,2 s pro LED  -> 0,9 s an
+    constant T_ANIM    : integer := 50_000_000;    -- 0,5 s je Bild der Spielerwechsel-Animation
+
+    signal cnt           : integer range 0 to T_PERIODE - 1 := 0;
+    signal cnt_change_pl : integer range 0 to 4*T_ANIM - 1 := 0;
+    signal aktiv         : std_logic := '0';
+    signal state         : std_logic_vector(3 downto 0) := (others => '0');
 begin
 
 
@@ -135,42 +139,41 @@ end process;
 process(clk)
 begin
     if rising_edge(clk) then
-        --if en_LED = '1' then
-            inc1_readS <= '0';
-        
-            if cnt = 29999999 then
-                aktiv <= '1';
+        inc1_readS <= '0';
+
+        if en_LED = '0' then            -- Zeitbasis steht, solange nichts angezeigt wird
+            cnt   <= 0;
+            aktiv <= '0';
+        else
+            if cnt = T_DUNKEL - 1 then
+                aktiv <= '1';           -- nach der Dunkelphase LED einschalten
             end if;
-        
-            if cnt = 99999999 then      --0,5s Takt
-                cnt <= 0;
+            if cnt = T_PERIODE - 1 then
+                cnt   <= 0;
                 aktiv <= '0';
-                inc1_readS <= '1';
+                inc1_readS <= '1';      -- naechste Position
             else
                 cnt <= cnt + 1;
             end if;
-        
-            
-        --else
-            --cnt <= 0;
-            --cnt_change_pl <= 0;
-        --end if;
-        
-        if change_pl = '1' then
-                if cnt_change_pl < 50000000 then
-                    state <= "0001";
-                elsif cnt_change_pl > 49999999 and cnt_change_pl < 100000000 then
-                    state <= "0010";
-                elsif cnt_change_pl > 99999999 and cnt_change_pl < 150000000 then
-                    state <= "0100";
-                elsif cnt_change_pl > 149999999 and cnt_change_pl < 200000000 then
-                    state <= "1000";
-                elsif cnt_change_pl = 200000000 then
-                    cnt_change_pl <= 0;
-                end if;
-                cnt_change_pl <= cnt_change_pl + 1;
         end if;
-    end if; 
-end process; 
+
+        if change_pl = '0' then         -- Animation bei jedem Spielerwechsel neu starten
+            cnt_change_pl <= 0;
+        else
+            if cnt_change_pl < T_ANIM then
+                state <= "0001";
+            elsif cnt_change_pl < 2*T_ANIM then
+                state <= "0010";
+            elsif cnt_change_pl < 3*T_ANIM then
+                state <= "0100";
+            else
+                state <= "1000";
+            end if;
+            if cnt_change_pl < 4*T_ANIM - 1 then
+                cnt_change_pl <= cnt_change_pl + 1;
+            end if;
+        end if;
+    end if;
+end process;
 
 end Behavioral;
