@@ -16,6 +16,11 @@ pre{background:#f8f9fa;border:1px solid #eaecf0;padding:1em;overflow:auto}code{b
 <p><span class='todo'> Stand: finaler Code GesamtprojektV2 und Bilder
 vom 09.12.2026. Vor dem Speichern alle Dateien aus dem Ordner
 Wiki-Bilder unter genau diesen Namen hochladen. </span></p>
+<p><strong>Bearbeiter:</strong> Laurenz Urban, Andreas Mandl, Florian
+Schröder<br />
+<strong>Betreuer:</strong> Prof. Dr. Thomas Fuhrmann<br />
+<strong>Semester:</strong> Wintersemester 2026/2027</p>
+<h2 id="projektbeschreibung">Projektbeschreibung</h2>
 <table class="steckbrief">
 <caption><strong>Steckbrief</strong></caption>
 <thead>
@@ -55,11 +60,6 @@ Wiki-Bilder unter genau diesen Namen hochladen. </span></p>
 </tr>
 </tbody>
 </table>
-<p><strong>Bearbeiter:</strong> Laurenz Urban, Andreas Mandl, Florian
-Schröder<br />
-<strong>Betreuer:</strong> Prof. Dr. Thomas Fuhrmann<br />
-<strong>Semester:</strong> Wintersemester 2026/2027</p>
-<h2 id="projektbeschreibung">Projektbeschreibung</h2>
 <dl>
 <dt></dt>
 <dd>
@@ -95,6 +95,8 @@ vergleicht die 7-Segment-Anzeige beide Punktestände.
 </dl>
 </dd>
 </dl>
+<div style="clear:both;">
+</div>
 <div class="toc">
 <p>Inhaltsverzeichnis (erzeugt das Wiki automatisch)</p>
 </div>
@@ -106,11 +108,6 @@ vergleicht die 7-Segment-Anzeige beide Punktestände.
 4, unten rechts das Pmod KYPD</p>
 </div>
 </div>
-<div class='bild'>
-<p>Video: Memoryspiel_Demo.webm (wird im Wiki als Player angezeigt)</p>
-</div>
-<p><span class='todo'> Falls das Wiki .webm nicht annimmt:
-Memoryspiel_Demo.mp4 hochladen und oben die Endung ändern. </span></p>
 <h2 id="spielablauf">Spielablauf</h2>
 <div class="ein1">
 <ol>
@@ -1371,27 +1368,106 @@ Spielerwechsel und das Zurücksetzen der Punktestände zu prüfen;</li>
 gleich lang.</li>
 </ul>
 </div>
-<h2 id="umsetzung_auf_dem_fpga">Umsetzung auf dem FPGA</h2>
+<h2 id="aufgetretene_probleme_und_lösungen">Aufgetretene Probleme und
+Lösungen</h2>
+<table class="einger">
+<thead>
+<tr class="header">
+<th><p>Nr.</p></th>
+<th><p>Problem</p></th>
+<th><p>Ursache</p></th>
+<th><p>Lösung</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><p>1</p></td>
+<td><p>Steuersignale als Takt (z. B.
+<code>rising_edge(inc_writeS)</code>), Signale in zwei Prozessen
+beschrieben</p></td>
+<td><p>Ein Flipflop hat nur einen Takteingang, ein Signal darf nur einen
+Treiber haben</p></td>
+<td><p>Alle Prozesse mit <code>rising_edge(clk)</code>, Steuersignale
+nur als Freigabe, Reset im selben Prozess mit Vorrang</p></td>
+</tr>
+<tr class="even">
+<td><p>2</p></td>
+<td><p>Komparator verglich falsche Wertepaare</p></td>
+<td><p>Sequenz- und Eingabe-Adressen liefen um einen Takt versetzt
+(Folge von Problem 1)</p></td>
+<td><p>Einheitlich getaktete Adresszähler</p></td>
+</tr>
+<tr class="odd">
+<td><p>3</p></td>
+<td><p>Erste LED einer Folge leuchtete kürzer</p></td>
+<td><p>LED-Zeitzähler lief auch ohne Anzeige weiter</p></td>
+<td><p>Zähler steht auf 0, solange <code>en_LED</code> inaktiv ist;
+Periode auf 1,2 s verlängert</p></td>
+</tr>
+<tr class="even">
+<td><p>4</p></td>
+<td><p>Nach Lösung 3 wurden falsche Eingaben als richtig
+gewertet</p></td>
+<td><p>Reset der Adresszähler wirkt erst einen Takt später;
+<code>COMPARE</code> sah noch die alte Adresse. Vorher hatte der frei
+laufende LED-Zähler den Fehler verdeckt</p></td>
+<td><p>Reset-Zustände dauern zwei Takte</p></td>
+</tr>
+<tr class="odd">
+<td><p>5</p></td>
+<td><p>Spielerwechsel-Animation startete ab dem zweiten Spiel mitten im
+Ablauf</p></td>
+<td><p>Rücksetzen wurde im selben Prozess von der Erhöhung überschrieben
+(letzte Zuweisung gilt)</p></td>
+<td><p>Zähler auf 0, solange <code>change_pl</code> inaktiv ist</p></td>
+</tr>
+<tr class="even">
+<td><p>6</p></td>
+<td><p>Linke vier Stellen der 7-Segment-Anzeige leuchteten
+unkontrolliert</p></td>
+<td><p>Nexys 4 hat acht Stellen, nur vier Anoden waren
+zugewiesen</p></td>
+<td><p><code>an</code> 8 Bit breit, AN7–AN4 fest auf '1'</p></td>
+</tr>
+</tbody>
+</table>
 <dl>
 <dt></dt>
 <dd>
-Nach der Simulation wurde das Projekt in Vivado synthetisiert,
-implementiert und als Bitstream über den Hardware Manager auf das Nexys
-4 übertragen (Micro-USB an „PROG/UART“).
-</dd>
-<dd>
-Der Systemtakt ist im Constraint-File definiert:
+Beispiel für Lösung 1, die Sequenz-Adressierung:
 </dd>
 </dl>
-<div class="ein1">
-<pre><code>set_property PACKAGE_PIN E3 [get_ports clk]
-set_property IOSTANDARD LVCMOS33 [get_ports clk]
-create_clock -add -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports clk]</code></pre>
+<div class="ein2">
+<pre><code>process(clk)
+begin
+    if rising_edge(clk) then
+        if reset_cntrS = &#39;1&#39; then            -- Reset hat Vorrang
+            read_cnt  &lt;= (others =&gt; &#39;0&#39;);
+            write_cnt &lt;= (others =&gt; &#39;0&#39;);
+        else
+            if inc_writeS = &#39;1&#39; then
+                write_cnt &lt;= write_cnt + 1;
+            end if;
+            if inc1_readS = &#39;1&#39; or inc2_readS = &#39;1&#39; then
+                read_cnt &lt;= read_cnt + 1;
+            end if;
+        end if;
+    end if;
+end process;</code></pre>
 </div>
+<h2 id="ergebnis">Ergebnis</h2>
 <dl>
 <dt></dt>
 <dd>
-Ergebnis der Implementierung (Vivado 2026.1):
+Das Memory-Spiel läuft vollständig auf dem Nexys 4. Zwei Spieler spielen
+nacheinander, die Folge wird mit jeder richtigen Runde länger, alle LEDs
+leuchten gleich lang, und die Punktestände beider Spieler werden am Ende
+auf der 7-Segment-Anzeige verglichen.
+</dd>
+<dd>
+Das Design belegt weniger als 0,5 % der Logik des FPGA und erfüllt das
+Timing bei 100 MHz. Kennzahlen nach der Implementierung in Vivado
+2026.1:
 </dd>
 </dl>
 <table class="einger">
@@ -1432,257 +1508,6 @@ Ergebnis der Implementierung (Vivado 2026.1):
 </tr>
 </tbody>
 </table>
-<h2 id="aufgetretene_probleme_und_lösungen">Aufgetretene Probleme und
-Lösungen</h2>
-<h3 id="steuersignale_als_takt_und_mehrfach_getriebene_signale">1.
-Steuersignale als Takt und mehrfach getriebene Signale</h3>
-<dl>
-<dt></dt>
-<dd>
-<strong>Problem</strong>
-<dl>
-<dt></dt>
-<dd>
-Mehrere Blöcke (Sequenz-Adressierung, Sequenzspeicher, Rundenzähler,
-Komparator) reagierten auf Flanken von Steuersignalen, z. B.
-<code>rising_edge(inc_writeS)</code>. Manche Signale wurden zusätzlich
-in zwei Prozessen beschrieben, etwa der Reset in einem eigenen Prozess.
-</dd>
-</dl>
-</dd>
-<dd>
-<strong>Ursache</strong>
-<dl>
-<dt></dt>
-<dd>
-Ein Flipflop hat genau einen Takteingang, und ein Signal darf nur von
-einem Prozess getrieben werden. Beides lässt sich nicht sinnvoll in
-Hardware umsetzen.
-</dd>
-</dl>
-</dd>
-<dd>
-<strong>Lösung</strong>
-<dl>
-<dt></dt>
-<dd>
-Alle Prozesse laufen mit <code>rising_edge(clk)</code>. Steuersignale
-werden als Freigabe (Enable) abgefragt, der Reset steht im selben
-Prozess und hat Vorrang:
-</dd>
-</dl>
-</dd>
-</dl>
-<div class="ein2">
-<pre><code>process(clk)
-begin
-    if rising_edge(clk) then
-        if reset_cntrS = &#39;1&#39; then            -- Reset hat Vorrang
-            read_cnt  &lt;= (others =&gt; &#39;0&#39;);
-            write_cnt &lt;= (others =&gt; &#39;0&#39;);
-        else
-            if inc_writeS = &#39;1&#39; then
-                write_cnt &lt;= write_cnt + 1;
-            end if;
-            if inc1_readS = &#39;1&#39; or inc2_readS = &#39;1&#39; then
-                read_cnt &lt;= read_cnt + 1;
-            end if;
-        end if;
-    end if;
-end process;</code></pre>
-</div>
-<h3 id="versetzte_leseadressen_beim_vergleich">2. Versetzte Leseadressen
-beim Vergleich</h3>
-<dl>
-<dt></dt>
-<dd>
-<strong>Problem</strong>
-<dl>
-<dt></dt>
-<dd>
-Der Komparator verglich kurzzeitig falsche Wertepaare.
-</dd>
-</dl>
-</dd>
-<dd>
-<strong>Ursache</strong>
-<dl>
-<dt></dt>
-<dd>
-Die Sequenz-Adressierung reagierte direkt auf Flanken, die
-Eingabe-Adressierung erst mit dem nächsten Systemtakt. Beide
-Leseadressen liefen dadurch um einen Takt versetzt.
-</dd>
-</dl>
-</dd>
-<dd>
-<strong>Lösung</strong>
-<dl>
-<dt></dt>
-<dd>
-Mit einheitlich getakteten Zählern (siehe Problem 1) ändern sich beide
-Adressen im selben Takt.
-</dd>
-</dl>
-</dd>
-</dl>
-<h3 id="erste_led_leuchtete_kürzer">3. Erste LED leuchtete kürzer</h3>
-<dl>
-<dt></dt>
-<dd>
-<strong>Problem</strong>
-<dl>
-<dt></dt>
-<dd>
-Die erste LED einer Folge leuchtete oft deutlich kürzer als die übrigen.
-</dd>
-</dl>
-</dd>
-<dd>
-<strong>Ursache</strong>
-<dl>
-<dt></dt>
-<dd>
-Der Zeitzähler der LED-Ansteuerung lief ununterbrochen, auch wenn keine
-Folge angezeigt wurde. Begann die Anzeige kurz vor dem Ende einer
-Periode, kam der Wechsel zur nächsten Position sofort.
-</dd>
-</dl>
-</dd>
-<dd>
-<strong>Lösung</strong>
-<dl>
-<dt></dt>
-<dd>
-Der Zähler steht auf 0, solange <code>en_LED</code> inaktiv ist.
-Zusätzlich wurde die Periode von 1,0 s auf 1,2 s verlängert.
-</dd>
-</dl>
-</dd>
-</dl>
-<h3 id="versteckte_abhängigkeit_reset_timing_im_zustandsautomaten">4.
-Versteckte Abhängigkeit: Reset-Timing im Zustandsautomaten</h3>
-<dl>
-<dt></dt>
-<dd>
-<strong>Problem</strong>
-<dl>
-<dt></dt>
-<dd>
-Nach der Korrektur aus Problem 3 wurden falsche Eingaben plötzlich als
-richtig gewertet.
-</dd>
-</dl>
-</dd>
-<dd>
-<strong>Ursache</strong>
-<dl>
-<dt></dt>
-<dd>
-Ein Reset der Adresszähler wirkt erst einen Takt nach dem Zustand, der
-ihn auslöst. <code>COMPARE</code> sah deshalb im ersten Takt noch die
-alte Leseadresse. Solange der LED-Zähler frei lief, wurde diese Adresse
-während der Eingabe ständig weitergezählt und war fast nie gleich der
-Sequenzlänge – der Fehler blieb unsichtbar. Nach der Korrektur blieb die
-Adresse genau auf der Sequenzlänge stehen, und der Vergleich wurde jedes
-Mal übersprungen.
-</dd>
-</dl>
-</dd>
-<dd>
-<strong>Lösung</strong>
-<dl>
-<dt></dt>
-<dd>
-<code>RESET_COUNTERS</code> und <code>RESET_FOR_COMPARE</code> halten
-den Reset zwei Takte lang, bevor der nächste Zustand beginnt.
-</dd>
-</dl>
-</dd>
-</dl>
-<h3 id="spielerwechsel_animation_ab_dem_zweiten_spiel_fehlerhaft">5.
-Spielerwechsel-Animation ab dem zweiten Spiel fehlerhaft</h3>
-<dl>
-<dt></dt>
-<dd>
-<strong>Problem</strong>
-<dl>
-<dt></dt>
-<dd>
-Ab dem zweiten Spiel startete die Animation mitten im Ablauf.
-</dd>
-</dl>
-</dd>
-<dd>
-<strong>Ursache</strong>
-<dl>
-<dt></dt>
-<dd>
-Der Zähler der Animation wurde nie zurückgesetzt. Die Rücksetzzuweisung
-wurde im selben Prozess von der folgenden Erhöhung überschrieben, denn
-bei Signalen gilt die letzte Zuweisung.
-</dd>
-</dl>
-</dd>
-<dd>
-<strong>Lösung</strong>
-<dl>
-<dt></dt>
-<dd>
-Der Zähler wird auf 0 gesetzt, solange <code>change_pl</code> inaktiv
-ist.
-</dd>
-</dl>
-</dd>
-</dl>
-<h3 id="achtstellige_7_segment_anzeige">6. Achtstellige
-7-Segment-Anzeige</h3>
-<dl>
-<dt></dt>
-<dd>
-<strong>Problem</strong>
-<dl>
-<dt></dt>
-<dd>
-Die linken vier Stellen der Anzeige konnten unkontrolliert leuchten.
-</dd>
-</dl>
-</dd>
-<dd>
-<strong>Ursache</strong>
-<dl>
-<dt></dt>
-<dd>
-Das Nexys 4 besitzt acht Stellen. Angesteuert wurden nur vier Anoden;
-die übrigen Pins waren nicht zugewiesen.
-</dd>
-</dl>
-</dd>
-<dd>
-<strong>Lösung</strong>
-<dl>
-<dt></dt>
-<dd>
-<code>an</code> ist 8 Bit breit, AN7–AN4 sind fest auf '1' (aus) gelegt
-und im Constraint-File zugewiesen.
-</dd>
-</dl>
-</dd>
-</dl>
-<h2 id="ergebnis">Ergebnis</h2>
-<dl>
-<dt></dt>
-<dd>
-Das Memory-Spiel läuft vollständig auf dem Nexys 4. Zwei Spieler spielen
-nacheinander, die Folge wird mit jeder richtigen Runde länger, alle LEDs
-leuchten gleich lang, und die Punktestände beider Spieler werden am Ende
-auf der 7-Segment-Anzeige verglichen.
-</dd>
-<dd>
-Das Design belegt weniger als 0,5 % der Logik des FPGA und erfüllt das
-Timing bei 100 MHz.
-</dd>
-</dl>
 <dl>
 <dt></dt>
 <dd>

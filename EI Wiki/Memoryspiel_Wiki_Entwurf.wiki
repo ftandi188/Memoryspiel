@@ -2,6 +2,12 @@
 
 <!-- Stand: finaler Code GesamtprojektV2 und Bilder vom 09.12.2026. Vor dem Speichern alle Dateien aus dem Ordner Wiki-Bilder unter genau diesen Namen hochladen. -->
 
+'''Bearbeiter:''' Laurenz Urban, Andreas Mandl, Florian Schröder<br>
+'''Betreuer:''' Prof. Dr. Thomas Fuhrmann<br>
+'''Semester:''' Wintersemester 2026/2027
+
+== Projektbeschreibung ==
+
 {| class="wikitable" style="float:right; margin:0 0 1em 1.5em; width:320px; font-size:95%;"
 |+ '''Steckbrief'''
 |-
@@ -30,12 +36,6 @@
 | Wintersemester 2026/2027
 |}
 
-'''Bearbeiter:''' Laurenz Urban, Andreas Mandl, Florian Schröder<br>
-'''Betreuer:''' Prof. Dr. Thomas Fuhrmann<br>
-'''Semester:''' Wintersemester 2026/2027
-
-== Projektbeschreibung ==
-
 : Im Rahmen des Praktikums Programmierbare Logik (PPL) wurde ein '''Memory-Spiel''' für zwei Spieler entwickelt. Das Spiel wurde in einer Gruppe aus drei Studierenden in VHDL beschrieben, in AMD Vivado 2026.1 umgesetzt und auf einem Digilent Nexys 4 FPGA-Board betrieben.
 
 : Das Prinzip entspricht dem bekannten Spiel „Senso“:
@@ -44,13 +44,12 @@
 :: Jede richtig eingegebene Folge zählt einen Punkt, und die nächste Folge wird um eine Position länger.
 :: Nach dem ersten Fehler ist der zweite Spieler an der Reihe. Am Ende vergleicht die 7-Segment-Anzeige beide Punktestände.
 
+<div style="clear:both;"></div>
 __TOC__
 
 == Bild des fertigen Projekts ==
 
 [[Datei:Memoryspiel_Aufbau.jpg|mini|zentriert|450px|Gesamtaufbau im Laborgestell: oben die LED-Matrix, darunter das Nexys 4, unten rechts das Pmod KYPD]]
-[[Datei:Memoryspiel_Demo.webm|mini|zentriert|360px|Video: ein Spieldurchlauf]]
-<!-- Falls das Wiki .webm nicht annimmt: Memoryspiel_Demo.mp4 hochladen und oben die Endung ändern. -->
 
 == Spielablauf ==
 
@@ -436,48 +435,25 @@ Datei:Memoryspiel_LED-Matrix_Unterseite.jpg|LED-Matrix, Verdrahtung auf der Unte
 * die Leuchtdauer jeder angezeigten LED: alle Positionen leuchten gleich lang.
 </div>
 
-== Umsetzung auf dem FPGA ==
-
-: Nach der Simulation wurde das Projekt in Vivado synthetisiert, implementiert und als Bitstream über den Hardware Manager auf das Nexys 4 übertragen (Micro-USB an „PROG/UART“).
-: Der Systemtakt ist im Constraint-File definiert:
-
-<div style="margin-left:1.6em;">
-<syntaxhighlight lang="tcl">
-set_property PACKAGE_PIN E3 [get_ports clk]
-set_property IOSTANDARD LVCMOS33 [get_ports clk]
-create_clock -add -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports clk]
-</syntaxhighlight>
-</div>
-
-: Ergebnis der Implementierung (Vivado 2026.1):
-
-{| class="wikitable" style="margin-left:1.6em;"
-! Größe !! Wert
-|-
-| Slice LUTs || 235 von 63.400 (0,37 %)
-|-
-| davon als Distributed RAM || 12
-|-
-| Flipflops || 294 von 126.800 (0,23 %)
-|-
-| Belegte I/O-Pins || 33 von 210
-|-
-| Block-RAM || 0
-|-
-| Worst Negative Slack bei 100 MHz || 4,544 ns (Timing erfüllt)
-|-
-| Geschätzte Leistungsaufnahme || 0,103 W (davon 0,097 W statisch)
-|}
-
 == Aufgetretene Probleme und Lösungen ==
 
-=== 1. Steuersignale als Takt und mehrfach getriebene Signale ===
-: '''Problem'''
-:: Mehrere Blöcke (Sequenz-Adressierung, Sequenzspeicher, Rundenzähler, Komparator) reagierten auf Flanken von Steuersignalen, z. B. <code>rising_edge(inc_writeS)</code>. Manche Signale wurden zusätzlich in zwei Prozessen beschrieben, etwa der Reset in einem eigenen Prozess.
-: '''Ursache'''
-:: Ein Flipflop hat genau einen Takteingang, und ein Signal darf nur von einem Prozess getrieben werden. Beides lässt sich nicht sinnvoll in Hardware umsetzen.
-: '''Lösung'''
-:: Alle Prozesse laufen mit <code>rising_edge(clk)</code>. Steuersignale werden als Freigabe (Enable) abgefragt, der Reset steht im selben Prozess und hat Vorrang:
+{| class="wikitable" style="margin-left:1.6em;"
+! Nr. !! Problem !! Ursache !! Lösung
+|-
+| 1 || Steuersignale als Takt (z. B. <code>rising_edge(inc_writeS)</code>), Signale in zwei Prozessen beschrieben || Ein Flipflop hat nur einen Takteingang, ein Signal darf nur einen Treiber haben || Alle Prozesse mit <code>rising_edge(clk)</code>, Steuersignale nur als Freigabe, Reset im selben Prozess mit Vorrang
+|-
+| 2 || Komparator verglich falsche Wertepaare || Sequenz- und Eingabe-Adressen liefen um einen Takt versetzt (Folge von Problem 1) || Einheitlich getaktete Adresszähler
+|-
+| 3 || Erste LED einer Folge leuchtete kürzer || LED-Zeitzähler lief auch ohne Anzeige weiter || Zähler steht auf 0, solange <code>en_LED</code> inaktiv ist; Periode auf 1,2 s verlängert
+|-
+| 4 || Nach Lösung 3 wurden falsche Eingaben als richtig gewertet || Reset der Adresszähler wirkt erst einen Takt später; <code>COMPARE</code> sah noch die alte Adresse. Vorher hatte der frei laufende LED-Zähler den Fehler verdeckt || Reset-Zustände dauern zwei Takte
+|-
+| 5 || Spielerwechsel-Animation startete ab dem zweiten Spiel mitten im Ablauf || Rücksetzen wurde im selben Prozess von der Erhöhung überschrieben (letzte Zuweisung gilt) || Zähler auf 0, solange <code>change_pl</code> inaktiv ist
+|-
+| 6 || Linke vier Stellen der 7-Segment-Anzeige leuchteten unkontrolliert || Nexys 4 hat acht Stellen, nur vier Anoden waren zugewiesen || <code>an</code> 8 Bit breit, AN7–AN4 fest auf '1'
+|}
+
+: Beispiel für Lösung 1, die Sequenz-Adressierung:
 <div style="margin-left:3.2em;">
 <syntaxhighlight lang="vhdl">
 process(clk)
@@ -499,50 +475,28 @@ end process;
 </syntaxhighlight>
 </div>
 
-=== 2. Versetzte Leseadressen beim Vergleich ===
-: '''Problem'''
-:: Der Komparator verglich kurzzeitig falsche Wertepaare.
-: '''Ursache'''
-:: Die Sequenz-Adressierung reagierte direkt auf Flanken, die Eingabe-Adressierung erst mit dem nächsten Systemtakt. Beide Leseadressen liefen dadurch um einen Takt versetzt.
-: '''Lösung'''
-:: Mit einheitlich getakteten Zählern (siehe Problem 1) ändern sich beide Adressen im selben Takt.
-
-=== 3. Erste LED leuchtete kürzer ===
-: '''Problem'''
-:: Die erste LED einer Folge leuchtete oft deutlich kürzer als die übrigen.
-: '''Ursache'''
-:: Der Zeitzähler der LED-Ansteuerung lief ununterbrochen, auch wenn keine Folge angezeigt wurde. Begann die Anzeige kurz vor dem Ende einer Periode, kam der Wechsel zur nächsten Position sofort.
-: '''Lösung'''
-:: Der Zähler steht auf 0, solange <code>en_LED</code> inaktiv ist. Zusätzlich wurde die Periode von 1,0 s auf 1,2 s verlängert.
-
-=== 4. Versteckte Abhängigkeit: Reset-Timing im Zustandsautomaten ===
-: '''Problem'''
-:: Nach der Korrektur aus Problem 3 wurden falsche Eingaben plötzlich als richtig gewertet.
-: '''Ursache'''
-:: Ein Reset der Adresszähler wirkt erst einen Takt nach dem Zustand, der ihn auslöst. <code>COMPARE</code> sah deshalb im ersten Takt noch die alte Leseadresse. Solange der LED-Zähler frei lief, wurde diese Adresse während der Eingabe ständig weitergezählt und war fast nie gleich der Sequenzlänge – der Fehler blieb unsichtbar. Nach der Korrektur blieb die Adresse genau auf der Sequenzlänge stehen, und der Vergleich wurde jedes Mal übersprungen.
-: '''Lösung'''
-:: <code>RESET_COUNTERS</code> und <code>RESET_FOR_COMPARE</code> halten den Reset zwei Takte lang, bevor der nächste Zustand beginnt.
-
-=== 5. Spielerwechsel-Animation ab dem zweiten Spiel fehlerhaft ===
-: '''Problem'''
-:: Ab dem zweiten Spiel startete die Animation mitten im Ablauf.
-: '''Ursache'''
-:: Der Zähler der Animation wurde nie zurückgesetzt. Die Rücksetzzuweisung wurde im selben Prozess von der folgenden Erhöhung überschrieben, denn bei Signalen gilt die letzte Zuweisung.
-: '''Lösung'''
-:: Der Zähler wird auf 0 gesetzt, solange <code>change_pl</code> inaktiv ist.
-
-=== 6. Achtstellige 7-Segment-Anzeige ===
-: '''Problem'''
-:: Die linken vier Stellen der Anzeige konnten unkontrolliert leuchten.
-: '''Ursache'''
-:: Das Nexys 4 besitzt acht Stellen. Angesteuert wurden nur vier Anoden; die übrigen Pins waren nicht zugewiesen.
-: '''Lösung'''
-:: <code>an</code> ist 8 Bit breit, AN7–AN4 sind fest auf '1' (aus) gelegt und im Constraint-File zugewiesen.
-
 == Ergebnis ==
 
 : Das Memory-Spiel läuft vollständig auf dem Nexys 4. Zwei Spieler spielen nacheinander, die Folge wird mit jeder richtigen Runde länger, alle LEDs leuchten gleich lang, und die Punktestände beider Spieler werden am Ende auf der 7-Segment-Anzeige verglichen.
-: Das Design belegt weniger als 0,5 % der Logik des FPGA und erfüllt das Timing bei 100 MHz.
+: Das Design belegt weniger als 0,5 % der Logik des FPGA und erfüllt das Timing bei 100 MHz. Kennzahlen nach der Implementierung in Vivado 2026.1:
+
+{| class="wikitable" style="margin-left:1.6em;"
+! Größe !! Wert
+|-
+| Slice LUTs || 235 von 63.400 (0,37 %)
+|-
+| davon als Distributed RAM || 12
+|-
+| Flipflops || 294 von 126.800 (0,23 %)
+|-
+| Belegte I/O-Pins || 33 von 210
+|-
+| Block-RAM || 0
+|-
+| Worst Negative Slack bei 100 MHz || 4,544 ns (Timing erfüllt)
+|-
+| Geschätzte Leistungsaufnahme || 0,103 W (davon 0,097 W statisch)
+|}
 
 : Das Projekt zeigt die praktische Anwendung von:
 <div style="margin-left:3.2em;">
