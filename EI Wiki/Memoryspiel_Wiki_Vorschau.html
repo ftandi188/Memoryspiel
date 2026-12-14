@@ -13,8 +13,8 @@ pre{background:#f8f9fa;border:1px solid #eaecf0;padding:1em;overflow:auto}code{b
 .toc{display:inline-block;border:1px solid #a2a9b1;background:#f8f9fa;padding:8px 14px;margin:0.8em 0}
 .vorlage{border:1px solid #a2a9b1;background:#eaf3ff;padding:8px 12px;margin-bottom:1em;font-size:90%}
 .banner{background:#fde2e1;border:1px solid #d33;padding:8px;margin-bottom:1em}</style></head><body><div class='banner'>Lokale Vorschau – angenähert an das EI-Wiki. Gelbe Kästen = Hinweise im Quelltext (im Wiki unsichtbar). Exakt sieht man es nur über „Vorschau zeigen“ im Wiki.</div><h1>Memory-Spiel</h1><div class="vorlage"><b>Fach:</b> Praktikum Programmierbare Logik · <b>StudentIn:</b> Laurenz Urban, Andreas Mandl, Florian Schröder · <b>BetreuerIn:</b> Prof. Dr. Thomas Fuhrmann · <b>Sonstiges:</b> FPGA, VHDL, Nexys 4, Pmod KYPD, LED-Matrix</div>
-<p><span class='todo'> Stand: finaler Code GesamtprojektV2 und Bilder
-vom 09.12.2026. Vor dem Speichern alle Dateien aus dem Ordner
+<p><span class='todo'> Stand: finaler Code GesamtprojektV2 und Bilder,
+geprüft am 14.12.2026. Vor dem Speichern alle Dateien aus dem Ordner
 Wiki-Bilder unter genau diesen Namen hochladen. </span></p>
 <p><strong>Bearbeiter:</strong> Laurenz Urban, Andreas Mandl, Florian
 Schröder<br />
@@ -215,13 +215,13 @@ Starttaster, die 7-Segment-Anzeige sowie die Pmod-Anschlüsse JB
 <td><p><code>zeilen_in(3..0)</code></p></td>
 <td><p>G14, P15, V11, V15</p></td>
 <td><p>JB1–JB4</p></td>
-<td><p>Eingänge vom Tastenfeld (COL4–COL1), FPGA-Pullup aktiv</p></td>
+<td><p>Tastenfeld Zeile 3–0 (Eingänge), FPGA-Pullup aktiv</p></td>
 </tr>
 <tr class="even">
 <td><p><code>spalten_out(3..0)</code></p></td>
 <td><p>U11, T9, R16, K16</p></td>
 <td><p>JB10–JB7</p></td>
-<td><p>Abfrage-Ausgänge zum Tastenfeld (ROW1–ROW4)</p></td>
+<td><p>Tastenfeld Spalte 3–0 (Abfrage-Ausgänge)</p></td>
 </tr>
 <tr class="odd">
 <td><p><code>ledzeile0</code>, <code>ledzeile2</code></p></td>
@@ -258,10 +258,13 @@ KYPD</h3>
 <dl>
 <dt></dt>
 <dd>
-4×4-Tastenfeld ohne eigene Logik (Rev. B). Jede ROW-Leitung liegt über
-einen 10-kΩ-Pullup an VCC, in jeder COL-Leitung sitzt ein
-470-Ω-Widerstand. Eine Taste verbindet jeweils eine ROW- mit einer
-COL-Leitung.
+4×4-Tastenfeld ohne eigene Logik (Rev. B). Eine Taste verbindet jeweils
+eine Zeilen- mit einer Spaltenleitung. Auf der Platine liegt jede
+Spaltenleitung über einen 10-kΩ-Pullup an VCC, in jeder Zeilenleitung
+sitzt ein 470-Ω-Widerstand.
+</dd>
+<dd>
+Zeilen und Spalten sind wie im VHDL-Code von 0 bis 3 gezählt.
 </dd>
 </dl>
 </dd>
@@ -270,10 +273,10 @@ COL-Leitung.
 <dl>
 <dt></dt>
 <dd>
-Das FPGA zieht die ROW-Leitungen nacheinander auf Low
-(<code>spalten_out</code>) und liest die COL-Leitungen mit aktivierten
+Das FPGA zieht die Spalten 0 bis 3 nacheinander auf Low
+(<code>spalten_out</code>) und liest die Zeilen 0 bis 3 mit aktivierten
 FPGA-Pullups ein (<code>zeilen_in</code>). Eine gedrückte Taste zieht
-ihre COL-Leitung auf Low, solange ihre ROW-Leitung aktiv ist.
+ihre Zeilenleitung auf Low, solange ihre Spalte aktiv ist.
 </dd>
 </dl>
 </dd>
@@ -282,8 +285,10 @@ ihre COL-Leitung auf Low, solange ihre ROW-Leitung aktiv ist.
 <dl>
 <dt></dt>
 <dd>
-Die Auswertung bildet den Code als <em>Index des Eingangs · 4 + Index
-des aktiven Ausgangs</em>. Mit der obigen Pinbelegung ergibt sich:
+Die Auswertung bildet den Code als <em>Zeile · 4 + Spalte</em>. Die
+Tabelle zeigt das Tastenfeld in Draufsicht, die Beschriftung der Taste
+steht in Anführungszeichen. Wegen der Signalnamen im Code verlaufen die
+Zeilen in der Draufsicht senkrecht und die Spalten waagrecht.
 </dd>
 </dl>
 </dd>
@@ -292,36 +297,36 @@ des aktiven Ausgangs</em>. Mit der obigen Pinbelegung ergibt sich:
 <thead>
 <tr class="header">
 <th></th>
-<th><p>COL1</p></th>
-<th><p>COL2</p></th>
-<th><p>COL3</p></th>
-<th><p>COL4</p></th>
+<th><p>Zeile 0</p></th>
+<th><p>Zeile 1</p></th>
+<th><p>Zeile 2</p></th>
+<th><p>Zeile 3</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><p>ROW1</p></td>
+<td><p>Spalte 3</p></td>
 <td><p>„1“ → 3</p></td>
 <td><p>„2“ → 7</p></td>
 <td><p>„3“ → 11</p></td>
 <td><p>„A“ → 15</p></td>
 </tr>
 <tr class="even">
-<td><p>ROW2</p></td>
+<td><p>Spalte 2</p></td>
 <td><p>„4“ → 2</p></td>
 <td><p>„5“ → 6</p></td>
 <td><p>„6“ → 10</p></td>
 <td><p>„B“ → 14</p></td>
 </tr>
 <tr class="odd">
-<td><p>ROW3</p></td>
+<td><p>Spalte 1</p></td>
 <td><p>„7“ → 1</p></td>
 <td><p>„8“ → 5</p></td>
 <td><p>„9“ → 9</p></td>
 <td><p>„C“ → 13</p></td>
 </tr>
 <tr class="even">
-<td><p>ROW4</p></td>
+<td><p>Spalte 0</p></td>
 <td><p>„0“ → 0</p></td>
 <td><p>„F“ → 4</p></td>
 <td><p>„E“ → 8</p></td>
@@ -332,8 +337,10 @@ des aktiven Ausgangs</em>. Mit der obigen Pinbelegung ergibt sich:
 <div class="hinweis">
 <p><strong>Hinweise für Folgegruppen</strong></p>
 <ul>
-<li>Die Pin-Nummerierung am Stecker ist rückwärts: Pin 1 ist COL4, Pin 4
-ist COL1, Pin 7 ist ROW4, Pin 10 ist ROW1.</li>
+<li>Die Pin-Reihenfolge am Stecker JB ist gegenläufig: Pin 1 bis 4 sind
+Zeile 3 bis 0, Pin 7 bis 10 sind Spalte 0 bis 3.</li>
+<li>Das Digilent-Datenblatt zählt ab 1 und benennt anders: COL1–COL4
+entsprechen Zeile 0–3, ROW1–ROW4 entsprechen Spalte 3–0.</li>
 <li>Für das Spiel zählt nur die Position, nicht die Beschriftung: Der
 Code einer Taste ist derselbe wie der Code der LED an derselben Stelle
 der Matrix.</li>
@@ -341,8 +348,8 @@ der Matrix.</li>
 sich nicht unterscheiden, da das Tastenfeld keine Dioden besitzt.</li>
 <li>Das Tastenfeld prellt; die Entprellung muss im FPGA erfolgen.</li>
 <li>Mit einem Multimeter lässt sich die Zuordnung ohne FPGA prüfen: Bei
-gedrückter Taste misst man zwischen ROW- und COL-Leitung etwa 470 Ω,
-sonst ist die Verbindung offen.</li>
+gedrückter Taste misst man zwischen Zeilen- und Spaltenleitung etwa 470
+Ω, sonst ist die Verbindung offen.</li>
 </ul>
 </div>
 <dl>
@@ -353,8 +360,8 @@ sonst ist die Verbindung offen.</li>
 <dt></dt>
 <dd>
 Die Bezeichnungen folgen den Signalnamen im Code: „Zeilen“ sind die
-Eingänge <code>zeilen_in</code> (COL-Leitungen des Pmod) mit Pullup,
-„Spalten“ die Abfrage-Ausgänge <code>spalten_out</code> (ROW-Leitungen).
+Eingänge <code>zeilen_in</code> mit Pullup, „Spalten“ die
+Abfrage-Ausgänge <code>spalten_out</code>, beide von 0 bis 3 gezählt.
 Die Zahlen sind die Tastencodes. Unten ist das Abfragemuster der vier
 Ausgänge dargestellt: Es ist immer genau ein Ausgang Low.
 </dd>
@@ -390,7 +397,9 @@ Leitungen und eine Schraubklemme an JC.
 <dl>
 <dt></dt>
 <dd>
-Zeilen = Anoden (high-aktiv), Spalten = Kathoden (low-aktiv). Während
+Zeile 0–3 = Anoden (<code>ledzeile0</code>–<code>ledzeile3</code>,
+high-aktiv), Spalte 0–3 = Kathoden
+(<code>ledspalte0</code>–<code>ledspalte3</code>, low-aktiv). Während
 der Anzeige der Folge leuchtet immer nur eine LED, daher ist kein
 Multiplexing nötig.
 </dd>

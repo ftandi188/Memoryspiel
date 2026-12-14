@@ -1,6 +1,6 @@
 {{Arbeiten|Fach=Praktikum Programmierbare Logik|StudentIn=Laurenz Urban, Andreas Mandl, Florian Schröder|BetreuerIn=Prof. Dr. Thomas Fuhrmann|Sonstiges=FPGA, VHDL, Nexys 4, Pmod KYPD, LED-Matrix}}
 
-<!-- Stand: finaler Code GesamtprojektV2 und Bilder vom 09.12.2026. Vor dem Speichern alle Dateien aus dem Ordner Wiki-Bilder unter genau diesen Namen hochladen. -->
+<!-- Stand: finaler Code GesamtprojektV2 und Bilder, geprüft am 14.12.2026. Vor dem Speichern alle Dateien aus dem Ordner Wiki-Bilder unter genau diesen Namen hochladen. -->
 
 '''Bearbeiter:''' Laurenz Urban, Andreas Mandl, Florian Schröder<br>
 '''Betreuer:''' Prof. Dr. Thomas Fuhrmann<br>
@@ -95,9 +95,9 @@ Datei:Memoryspiel_LED-Matrix_Unterseite.jpg|LED-Matrix, Verdrahtung auf der Unte
 |-
 | <code>an(7..0)</code> || M1, L1, N4, N2, N5, M3, M6, N6 || 7-Segment || Stellen 7–0 (low-aktiv); AN7–AN4 bleiben aus
 |-
-| <code>zeilen_in(3..0)</code> || G14, P15, V11, V15 || JB1–JB4 || Eingänge vom Tastenfeld (COL4–COL1), FPGA-Pullup aktiv
+| <code>zeilen_in(3..0)</code> || G14, P15, V11, V15 || JB1–JB4 || Tastenfeld Zeile 3–0 (Eingänge), FPGA-Pullup aktiv
 |-
-| <code>spalten_out(3..0)</code> || U11, T9, R16, K16 || JB10–JB7 || Abfrage-Ausgänge zum Tastenfeld (ROW1–ROW4)
+| <code>spalten_out(3..0)</code> || U11, T9, R16, K16 || JB10–JB7 || Tastenfeld Spalte 3–0 (Abfrage-Ausgänge)
 |-
 | <code>ledzeile0</code>, <code>ledzeile2</code> || K2, J3 || JC1, JC3 || Zeilen der LED-Matrix (high-aktiv)
 |-
@@ -111,39 +111,41 @@ Datei:Memoryspiel_LED-Matrix_Unterseite.jpg|LED-Matrix, Verdrahtung auf der Unte
 === Tastenfeld Digilent Pmod KYPD ===
 
 : '''Aufbau'''
-:: 4×4-Tastenfeld ohne eigene Logik (Rev. B). Jede ROW-Leitung liegt über einen 10-kΩ-Pullup an VCC, in jeder COL-Leitung sitzt ein 470-Ω-Widerstand. Eine Taste verbindet jeweils eine ROW- mit einer COL-Leitung.
+:: 4×4-Tastenfeld ohne eigene Logik (Rev. B). Eine Taste verbindet jeweils eine Zeilen- mit einer Spaltenleitung. Auf der Platine liegt jede Spaltenleitung über einen 10-kΩ-Pullup an VCC, in jeder Zeilenleitung sitzt ein 470-Ω-Widerstand.
+:: Zeilen und Spalten sind wie im VHDL-Code von 0 bis 3 gezählt.
 : '''Anschluss im Projekt'''
-:: Das FPGA zieht die ROW-Leitungen nacheinander auf Low (<code>spalten_out</code>) und liest die COL-Leitungen mit aktivierten FPGA-Pullups ein (<code>zeilen_in</code>). Eine gedrückte Taste zieht ihre COL-Leitung auf Low, solange ihre ROW-Leitung aktiv ist.
+:: Das FPGA zieht die Spalten 0 bis 3 nacheinander auf Low (<code>spalten_out</code>) und liest die Zeilen 0 bis 3 mit aktivierten FPGA-Pullups ein (<code>zeilen_in</code>). Eine gedrückte Taste zieht ihre Zeilenleitung auf Low, solange ihre Spalte aktiv ist.
 : '''Tastencode'''
-:: Die Auswertung bildet den Code als ''Index des Eingangs · 4 + Index des aktiven Ausgangs''. Mit der obigen Pinbelegung ergibt sich:
+:: Die Auswertung bildet den Code als ''Zeile · 4 + Spalte''. Die Tabelle zeigt das Tastenfeld in Draufsicht, die Beschriftung der Taste steht in Anführungszeichen. Wegen der Signalnamen im Code verlaufen die Zeilen in der Draufsicht senkrecht und die Spalten waagrecht.
 
 {| class="wikitable" style="margin-left:3.2em; text-align:center;"
-! !! COL1 !! COL2 !! COL3 !! COL4
+! !! Zeile 0 !! Zeile 1 !! Zeile 2 !! Zeile 3
 |-
-! ROW1
+! Spalte 3
 | „1“ → 3 || „2“ → 7 || „3“ → 11 || „A“ → 15
 |-
-! ROW2
+! Spalte 2
 | „4“ → 2 || „5“ → 6 || „6“ → 10 || „B“ → 14
 |-
-! ROW3
+! Spalte 1
 | „7“ → 1 || „8“ → 5 || „9“ → 9 || „C“ → 13
 |-
-! ROW4
+! Spalte 0
 | „0“ → 0 || „F“ → 4 || „E“ → 8 || „D“ → 12
 |}
 
 <div style="border:1px solid #a2a9b1; background:#f8f9fa; padding:8px 14px; margin:0.8em 0 1.2em 1.6em;">
 '''Hinweise für Folgegruppen'''
-* Die Pin-Nummerierung am Stecker ist rückwärts: Pin 1 ist COL4, Pin 4 ist COL1, Pin 7 ist ROW4, Pin 10 ist ROW1.
+* Die Pin-Reihenfolge am Stecker JB ist gegenläufig: Pin 1 bis 4 sind Zeile 3 bis 0, Pin 7 bis 10 sind Spalte 0 bis 3.
+* Das Digilent-Datenblatt zählt ab 1 und benennt anders: COL1–COL4 entsprechen Zeile 0–3, ROW1–ROW4 entsprechen Spalte 3–0.
 * Für das Spiel zählt nur die Position, nicht die Beschriftung: Der Code einer Taste ist derselbe wie der Code der LED an derselben Stelle der Matrix.
 * Mehrere gleichzeitig gedrückte Tasten auf derselben Leitung lassen sich nicht unterscheiden, da das Tastenfeld keine Dioden besitzt.
 * Das Tastenfeld prellt; die Entprellung muss im FPGA erfolgen.
-* Mit einem Multimeter lässt sich die Zuordnung ohne FPGA prüfen: Bei gedrückter Taste misst man zwischen ROW- und COL-Leitung etwa 470 Ω, sonst ist die Verbindung offen.
+* Mit einem Multimeter lässt sich die Zuordnung ohne FPGA prüfen: Bei gedrückter Taste misst man zwischen Zeilen- und Spaltenleitung etwa 470 Ω, sonst ist die Verbindung offen.
 </div>
 
 : '''Schaltplan aus Sicht des VHDL-Codes'''
-:: Die Bezeichnungen folgen den Signalnamen im Code: „Zeilen“ sind die Eingänge <code>zeilen_in</code> (COL-Leitungen des Pmod) mit Pullup, „Spalten“ die Abfrage-Ausgänge <code>spalten_out</code> (ROW-Leitungen). Die Zahlen sind die Tastencodes. Unten ist das Abfragemuster der vier Ausgänge dargestellt: Es ist immer genau ein Ausgang Low.
+:: Die Bezeichnungen folgen den Signalnamen im Code: „Zeilen“ sind die Eingänge <code>zeilen_in</code> mit Pullup, „Spalten“ die Abfrage-Ausgänge <code>spalten_out</code>, beide von 0 bis 3 gezählt. Die Zahlen sind die Tastencodes. Unten ist das Abfragemuster der vier Ausgänge dargestellt: Es ist immer genau ein Ausgang Low.
 :: Die Anordnung im Schaltplan ist logisch, nicht räumlich: Die Taste „1“ oben links hat den Code 3, die Taste „A“ oben rechts den Code 15.
 [[Datei:Memoryspiel_Schaltplan_Tastenfeld.png|zentriert|480px|Schaltplan des Tastenfelds mit Tastencodes und Abfragemuster]]
 
@@ -152,7 +154,7 @@ Datei:Memoryspiel_LED-Matrix_Unterseite.jpg|LED-Matrix, Verdrahtung auf der Unte
 : '''Aufbau'''
 :: Selbst aufgebaut auf einer Lochrasterplatine mit 16 LEDs und vier Vorwiderständen, je einer pro Zeilenleitung. Anschluss über acht Leitungen und eine Schraubklemme an JC.
 : '''Ansteuerung'''
-:: Zeilen = Anoden (high-aktiv), Spalten = Kathoden (low-aktiv). Während der Anzeige der Folge leuchtet immer nur eine LED, daher ist kein Multiplexing nötig.
+:: Zeile 0–3 = Anoden (<code>ledzeile0</code>–<code>ledzeile3</code>, high-aktiv), Spalte 0–3 = Kathoden (<code>ledspalte0</code>–<code>ledspalte3</code>, low-aktiv). Während der Anzeige der Folge leuchtet immer nur eine LED, daher ist kein Multiplexing nötig.
 : '''Zuordnung'''
 :: Die Verdrahtung ist so gewählt, dass jede LED an derselben Stelle liegt wie die zugehörige Taste.
 
